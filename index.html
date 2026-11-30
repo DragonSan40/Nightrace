@@ -2586,13 +2586,18 @@
     save();
   });
   function paintIdle(){ $("#idlerev").querySelector("span").textContent = idleRev ? "on" : "off"; $("#idlerev").classList.toggle("is-on", idleRev); }
-  $("#idlerev").addEventListener("click", () => { idleRev = !idleRev; paintIdle(); save(); idleNext = 0; if (idleRev) idleRevNow(); });
+  $("#idlerev").addEventListener("click", () => {
+    idleRev = !idleRev; paintIdle(); save(); idleNext = 0; idleSpent = false;
+    if (!idleRev) { idleStop(false); return; }
+    // A sample so they hear what they switched on. If the music is paused, the steady idle starts by itself in a moment.
+    loadEngine().then(ok => { if (!idleRev || !started) return; const a = decks[activeIdx]; if (a && !a.paused) { if (ok) engineOnce(ENGINE.buf.rev2, REV_LEVEL); else idleRevNow(); } });
+  });
   function paintShift(){ $("#revsound").querySelector("span").textContent = shiftSound ? "on" : "off"; $("#revsound").classList.toggle("is-on", shiftSound); }
   $("#revsound").addEventListener("click", e => {
     shiftSound = !shiftSound;
     paintShift();
     save();
-    if (shiftSound) shiftRev(1, 1);   // a sample, so they hear what they switched on
+    if (shiftSound) shiftRev(1, 1, true);   // a sample, so they hear what they switched on
   });
   $("#rain").addEventListener("click", e => {
     rainLevel = (rainLevel + 1) % RAIN_LEVELS.length;
@@ -2794,11 +2799,76 @@
     }
   }
 
-  /* ---- Shift sound: a short synthesized engine rev on gear changes (no audio files).
+  /* ---- Real engine recordings (sounds/ folder). They load only when Idle revving or Shift sound is
+     switched on. If a file can't be loaded, the older synthesized sounds below are used instead. ---- */
+  const ENGINE = { buf: {}, ready: false, failed: false, p: null };
+  const ENGINE_FILES = { idle: "engine-idle.wav", rev1: "engine-rev1.mp3", rev2: "engine-rev2.mp3", up: "engine-shift-up.mp3", down: "engine-shift-down.mp3" };
+  const IDLE_LEVEL = 0.9, REV_LEVEL = 1, SHIFT_LEVEL = 1.3, IDLE_MAX_MS = 3 * 60 * 1000;
+  function loadEngine(){
+    if (ENGINE.p) return ENGINE.p;
+    if (!ctx) return Promise.resolve(false);            // no audio engine yet; try again later
+    const get = f => fetch("sounds/" + f).then(r => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); })
+      .then(ab => new Promise((ok, no) => { const q = ctx.decodeAudioData(ab, ok, no); if (q && q.catch) q.catch(no); }));
+    ENGINE.p = Promise.all(Object.keys(ENGINE_FILES).map(k => get(ENGINE_FILES[k]).then(b => { ENGINE.buf[k] = b; })))
+      .then(() => { ENGINE.ready = true; return true; })
+      .catch(() => { ENGINE.failed = true; return false; });
+    return ENGINE.p;
+  }
+  function engineOnce(buf, level, rate){      // one clip through the master volume (the gear sets how loud)
+    if (!buf || !ctx || !masterGain || ctx.state !== "running") return null;
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = buf; if (rate) src.playbackRate.value = rate; g.gain.value = level;
+    src.connect(g); g.connect(masterGain); src.start();
+    return { src, g };
+  }
+  function shiftRev(dir, steps, preview){
+    if (!shiftSound || !ctx || !masterGain || ctx.state !== "running") return;
+    if (ENGINE.failed) { shiftRevSynth(dir, steps); return; }
+    if (!ENGINE.ready) { const p = loadEngine(); if (preview) p.then(ok => { if (shiftSound) (ok ? playShiftClip(dir, steps) : shiftRevSynth(dir, steps)); }); return; }
+    playShiftClip(dir, steps);
+  }
+  function playShiftClip(dir, steps){
+    const now = performance.now(); if (now - lastShiftSnd < 110) return; lastShiftSnd = now;
+    // Up-shift: the rev that falls away as the next gear bites. Down-shift: a throttle blip, a touch higher for bigger drops.
+    engineOnce(dir > 0 ? ENGINE.buf.up : ENGINE.buf.down, SHIFT_LEVEL, dir > 0 ? 1 : Math.min(1.12, 1 + 0.03 * steps));
+  }
+
+  /* ---- Idle: while the music is paused, the engine idles softly and now and then the driver revs it. ---- */
+  let idleLoop = null, idleSince = 0, idleSpent = false, idleRevG = null;
+  function idleStart(){
+    if (idleLoop || !ENGINE.ready || !ctx || !masterGain || ctx.state !== "running") return;
+    const t = ctx.currentTime, src = ctx.createBufferSource(), bed = ctx.createGain(), duck = ctx.createGain();
+    src.buffer = ENGINE.buf.idle; src.loop = true;
+    bed.gain.setValueAtTime(0.0001, t); bed.gain.exponentialRampToValueAtTime(IDLE_LEVEL, t + 1.2);
+    src.connect(bed); bed.connect(duck); duck.connect(masterGain); src.start(t);
+    idleLoop = { src, bed, duck }; idleSince = performance.now();
+    idleNext = idleSince + 3500 + Math.random() * 3000;     // first rev a few seconds after it starts idling
+  }
+  function idleStop(quick){
+    if (!idleLoop) return;
+    const { src, bed } = idleLoop; idleLoop = null;
+    try {
+      const t = ctx.currentTime, d = quick ? 0.3 : 0.8;
+      bed.gain.cancelScheduledValues(t); bed.gain.setValueAtTime(Math.max(bed.gain.value, 0.0001), t); bed.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      src.stop(t + d + 0.05);
+      if (idleRevG) { idleRevG.gain.cancelScheduledValues(t); idleRevG.gain.setValueAtTime(idleRevG.gain.value, t); idleRevG.gain.linearRampToValueAtTime(0, t + d); idleRevG = null; }
+    } catch(e){}
+  }
+  function idleRevSample(){
+    if (!idleLoop || !ENGINE.ready) return;
+    const b = Math.random() < 0.5 ? ENGINE.buf.rev1 : ENGINE.buf.rev2, o = engineOnce(b, REV_LEVEL); if (!o) return;
+    idleRevG = o.g;
+    const t = ctx.currentTime, d = b.duration, dk = idleLoop.duck.gain;     // the clip carries its own idle, so dip the loop underneath it
+    dk.cancelScheduledValues(t); dk.setValueAtTime(dk.value, t); dk.setTargetAtTime(0.0001, t, 0.05);
+    dk.setTargetAtTime(1, t + d - 0.45, 0.15);
+    o.src.onended = () => { if (idleRevG === o.g) idleRevG = null; };
+  }
+
+  /* ---- Synthesized fallback for the shift sound: a short engine rev on gear changes.
      Up-shift: revs up, then drops as the next gear bites. Down-shift: a quick throttle blip.
      Routed through masterGain, so the volume gear sets how loud it is (N is silent). ---- */
   let lastShiftSnd = 0;
-  function shiftRev(dir, steps){
+  function shiftRevSynth(dir, steps){
     if (!shiftSound || !ctx || !masterGain || ctx.state !== "running") return;
     const now = performance.now(); if (now - lastShiftSnd < 110) return; lastShiftSnd = now;
     try {
@@ -2841,11 +2911,24 @@
     } catch(e){}
   }
   setInterval(() => {
-    if (!idleRev || !started || document.hidden) { idleNext = 0; return; }
-    const a = decks[activeIdx];
-    if (!a.paused) { idleNext = 0; return; }                 // music is playing: the car is moving, no idling
-    const now = performance.now();
-    if (!idleNext) { idleNext = now + 2500 + Math.random() * 3500; return; }   // first blip soon after pausing
+    const a = started ? decks[activeIdx] : null;
+    if (!idleRev || !a || document.hidden || !a.paused) {
+      idleNext = 0;
+      if (a && !a.paused) idleSpent = false;                // the car is moving again: idling can start fresh next time
+      idleStop(!!a && !a.paused);
+      return;
+    }
+    if (!ENGINE.failed) {                                    // recorded engine: steady idle plus a rev now and then
+      if (!ENGINE.ready) { loadEngine(); return; }
+      if (idleSpent) return;
+      if (!idleLoop) { idleStart(); return; }
+      const now = performance.now();
+      if (now - idleSince > IDLE_MAX_MS) { idleStop(false); idleSpent = true; return; }   // stops after 3 minutes, so it never idles all night
+      if (now >= idleNext) { idleRevSample(); idleNext = now + 12000 + Math.random() * 18000; }
+      return;
+    }
+    const now = performance.now();                           // fallback: the old synthesized blips
+    if (!idleNext) { idleNext = now + 2500 + Math.random() * 3500; return; }
     if (now >= idleNext) { idleRevNow(); idleNext = now + 7000 + Math.random() * 11000; }
   }, 700);
   function setGear(g){
