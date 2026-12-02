@@ -343,17 +343,6 @@
   body.login-mode { background: #000; }
   body.login-mode::after { background: repeating-linear-gradient(0deg, rgba(120,240,255,.03) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.8)); }
   body.login-mode .wrap > h1, body.login-mode .wrap > .term, body.login-mode .wrap > .sysline { display: none; }
-  #login.termwin {
-    max-width: 520px; width: 100%; margin: 12vh auto 0; padding: 0; gap: 0; display: grid;
-    background: rgba(0,5,9,.94); border: 1px solid var(--accent); border-radius: 0;
-    box-shadow: 0 0 0 1px #000, 0 0 30px rgba(77,235,255,.35), 0 0 90px rgba(77,235,255,.12), inset 0 0 40px rgba(77,235,255,.05);
-  }
-  .tw-bar { display: flex; align-items: center; gap: .45rem; padding: .5rem .8rem; border-bottom: 1px solid var(--accent); background: linear-gradient(180deg, rgba(77,235,255,.16), rgba(77,235,255,.04)); font-family: var(--tech); font-size: .62rem; letter-spacing: .22em; color: var(--accent); }
-  .tw-bar i { width: 9px; height: 9px; border: 1px solid var(--accent); display: block; }
-  .tw-bar i:first-child { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-  .tw-title { margin-left: .5rem; text-transform: uppercase; }
-  .tw-clock { margin-left: auto; opacity: .7; font-family: var(--mono); letter-spacing: .1em; }
-  .tw-body { padding: 1.4rem 1.4rem 1.5rem; display: grid; gap: .9rem; }
   /* browsers paint saved logins pale blue; keep them dark like the rest of the terminal */
   input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, input:-webkit-autofill:active,
   textarea:-webkit-autofill, select:-webkit-autofill {
@@ -365,19 +354,6 @@
     transition: background-color 99999s ease-in-out 0s;
   }
   input:autofill { background-color: #020b10 !important; color: #EAFDFF !important; }
-  .tw-brand { font-family: var(--tech); font-weight: 800; font-size: 1.7rem; letter-spacing: .4em; color: #EAFDFF; text-shadow: 0 0 6px #fff, 0 0 20px rgba(77,235,255,.9); margin-bottom: .2rem; }
-  .tw-brand em { font-style: normal; color: var(--accent); }
-  .tw-log { margin: 0; min-height: 5.4em; font-family: var(--mono); font-size: .8rem; line-height: 1.8; letter-spacing: .08em; color: var(--accent); text-shadow: 0 0 8px rgba(77,235,255,.55); text-transform: uppercase; white-space: pre-wrap; }
-  .tw-log::after { content: ""; display: inline-block; width: .6em; height: 1em; margin-left: .2rem; vertical-align: -.15em; background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: blink 1s steps(1) infinite; }
-  #login .tw-line { display: flex; align-items: center; gap: .7rem; padding: .2rem 0; border-bottom: 1px solid rgba(77,235,255,.28); transition: border-color .15s ease, box-shadow .15s ease; }
-  #login .tw-line:focus-within { border-bottom-color: var(--accent); box-shadow: 0 1px 0 var(--accent), 0 6px 14px -8px var(--accent); }
-  #login .tw-line span { flex: 0 0 5.6rem; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); text-shadow: 0 0 8px rgba(77,235,255,.5); }
-  #login .tw-line input { flex: 1; min-width: 0; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: .55rem 0 !important; font-size: 1rem; color: #EAFDFF !important; letter-spacing: .06em; }
-  #login .tw-line input:focus { box-shadow: none !important; }
-  #login-btn { text-align: left; padding: .8rem 1rem; font-size: .72rem; letter-spacing: .22em; margin-top: .4rem; }
-  #login-btn:hover { padding-left: 1.2rem; }
-  #login-error { min-height: 1.3em; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
-  #login-error:not(:empty)::before { content: "> access denied // "; }
   .termwin2 { background: rgba(0,5,9,.94); border: 1px solid var(--accent); box-shadow: 0 0 24px rgba(77,235,255,.2), inset 0 0 30px rgba(77,235,255,.04); padding: .9rem 1rem; font-family: var(--mono); font-size: .82rem; color: var(--accent); }
   #tm-out { margin: 0 0 .6rem; white-space: pre-wrap; word-break: break-word; max-height: 56vh; overflow: auto; line-height: 1.6; text-shadow: 0 0 6px rgba(77,235,255,.4); }
   #tm-out .cmd { color: #EAFDFF; } #tm-out .err { color: var(--danger); } #tm-out .dim { opacity: .6; }
@@ -439,6 +415,35 @@
   .attn:last-child { border-bottom: 0; }
   #track-tools { align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: .6rem; }
   #track-tools select { background: var(--panel); border: 1px solid var(--line); color: var(--ink); border-radius: 8px; padding: .35rem .5rem; font: inherit; font-size: .8rem; }
+
+  /* ---------- terminal login: full screen, no card ---------- */
+  .sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  #login.tronterm {
+    position: fixed; inset: 0; z-index: 30; max-width: none; margin: 0; padding: 0; gap: 0; border: 0; border-radius: 0;
+    background: #000; box-shadow: none; display: flex; flex-direction: column; color: #CFF6FF; font-family: var(--mono);
+  }
+  .tt-bar { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: .55rem 1.2rem; font-family: var(--tech); font-size: .68rem; letter-spacing: .3em; color: var(--accent); border-bottom: 1px solid rgba(77,235,255,.35); text-shadow: 0 0 8px rgba(77,235,255,.6); }
+  .tt-clock { font-family: var(--mono); letter-spacing: .12em; opacity: .75; }
+  .tt-screen { flex: 1 1 auto; overflow: auto; padding: clamp(1rem, 4vw, 3rem) clamp(1rem, 6vw, 5rem); font-size: clamp(.95rem, .9vw + .6rem, 1.45rem); line-height: 1.7; letter-spacing: .05em; text-shadow: 0 0 6px rgba(120,235,255,.6), 0 0 20px rgba(77,235,255,.22); }
+  .tt-brand { font-family: var(--tech); font-weight: 800; font-size: clamp(1.4rem, 3.2vw, 2.6rem); letter-spacing: .4em; color: #EAFDFF; text-shadow: 0 0 6px #fff, 0 0 24px rgba(77,235,255,.9); margin-bottom: 1.4rem; }
+  .tt-brand em { font-style: normal; color: var(--accent); }
+  .tt-log div { white-space: pre-wrap; min-height: 1.7em; }
+  .tt-hd { color: #EAFDFF; } .tt-ok { color: #fff; text-shadow: 0 0 10px #fff, 0 0 26px var(--accent); } .tt-err { color: var(--danger); text-shadow: 0 0 10px rgba(255,122,26,.7); } .tt-dim { opacity: .65; }
+  .tt-line { display: flex; align-items: baseline; gap: 1ch; min-height: 1.7em; }
+  .tt-line[hidden] { display: none; }
+  .tt-ps { color: var(--accent); white-space: nowrap; }
+  #login .tt-line input { flex: 1; min-width: 0; background: transparent !important; border: 0 !important; outline: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0; font: inherit; letter-spacing: inherit; color: #EAFDFF !important; text-shadow: inherit; caret-color: #EAFDFF; caret-shape: block; border-radius: 0; }
+
+  /* ---------- terminal mode: the whole window is the terminal ---------- */
+  #admin.mode-terminal.on { position: fixed; inset: 0; z-index: 40; background: #000; display: flex; flex-direction: column; padding: 0 0 2.6rem; }
+  #admin.mode-terminal > header.bar { flex: 0 0 auto; margin: 0; padding: .5rem 1.2rem; border-bottom: 1px solid rgba(77,235,255,.35); }
+  #admin.mode-terminal .vprompt { display: none; }
+  #admin.mode-terminal #v-terminal { flex: 1 1 auto; min-height: 0; display: flex; padding: 0; }
+  #admin.mode-terminal #v-terminal .note, #admin.mode-terminal #v-terminal::before { display: none; }
+  #admin.mode-terminal .termwin2 { flex: 1; min-height: 0; border: 0; box-shadow: none; background: transparent; padding: clamp(.8rem, 2vw, 1.6rem) clamp(1rem, 4vw, 3rem); font-size: clamp(.9rem, .6vw + .65rem, 1.2rem); display: flex; flex-direction: column; }
+  #admin.mode-terminal #tm-out { flex: 1 1 auto; max-height: none; min-height: 0; line-height: 1.65; }
+  #admin.mode-terminal .tm-in { border-top: 1px solid rgba(77,235,255,.35); padding-top: .7rem; }
+  #admin.mode-terminal .tm-in input { caret-shape: block; caret-color: #EAFDFF; }
   @media (prefers-reduced-motion: reduce) { .svc.wait i { animation: none; } }
 </style>
 </head>
@@ -450,15 +455,15 @@
   <div class="term" style="opacity:.7"><span class="p">&gt;</span>UPLOAD / TAG / ORDER TRACKS. CHANGES GO LIVE ON THE PLAYER.</div>
   <div class="sysline"><span>SYS <b id="sys-clock">--:--:--</b></span><span>LINK <b>SECURE</b></span><span>NODE <b>NIGHT-RACE</b></span></div>
 
-  <div id="login" class="termwin">
-    <div class="tw-bar"><i></i><i></i><i></i><span class="tw-title">NIGHTRACE://GRID/LOGIN</span><span class="tw-clock" id="login-clock">--:--:--</span></div>
-    <div class="tw-body">
-      <div class="tw-brand">NIGHT<em>·</em>RACE</div>
-      <pre class="tw-log" id="login-log" aria-live="polite"></pre>
-      <label class="tw-line" for="email"><span>user id ›</span><input id="email" type="text" autocomplete="username" spellcheck="false" autocapitalize="off" aria-label="User ID"></label>
-      <label class="tw-line" for="password"><span>passkey ›</span><input id="password" type="password" autocomplete="current-password" aria-label="Access key"></label>
-      <button id="login-btn" type="button">&gt; run authenticate</button>
-      <div id="login-error" role="alert"></div>
+  <div id="login" class="tronterm" aria-label="Night Race admin sign in">
+    <div class="tt-bar"><span class="tt-title">NIGHTRACE://GRID/ADMIN</span><span class="tt-clock" id="login-clock">--:--:--</span></div>
+    <div class="tt-screen" id="tt-screen">
+      <div class="tt-brand">NIGHT<em>·</em>RACE</div>
+      <div class="tt-log" id="login-log" aria-live="polite"></div>
+      <label class="tt-line" id="tt-cmdline" hidden><span class="tt-ps">grid@night-race:~$</span><input id="tt-cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Console command. Type start to begin sign-in"></label>
+      <label class="tt-line" id="tt-userline" hidden><span class="tt-ps">login:</span><input id="email" type="text" autocomplete="username" spellcheck="false" autocapitalize="off" aria-label="User ID"></label>
+      <label class="tt-line" id="tt-passline" hidden><span class="tt-ps">password:</span><input id="password" type="password" autocomplete="current-password" aria-label="Password"></label>
+      <div id="login-error" class="sr-only" role="alert"></div>
     </div>
   </div>
 
@@ -588,7 +593,7 @@
     </section>
 
     <section class="view" id="v-terminal">
-      <p class="note">Read-only command line. Type <b>help</b>. Nothing here can change or delete data.</p>
+      <p class="note">Command line. Type <b>help</b>. Every change is logged, and <b>undo</b> reverts it.</p>
       <div class="termwin2" id="tm-win">
         <pre id="tm-out" aria-live="polite"></pre>
         <label class="tm-in"><span>grid@night-race ›</span><input id="tm-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command"></label>
@@ -717,24 +722,10 @@
   }
   setInterval(() => { if ($("#admin").classList.contains("on")) sbType(); }, 9000);
 
-  let loginTyped = false;
-  function loginType(){
-    if (loginTyped) return; loginTyped = true;
-    const log = $("#login-log"), lines = ["> GRID LINK ....... ONLINE", "> CONSOLE ....... LOCKED", "> IDENTIFY YOURSELF"];
-    const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) { log.textContent = lines.join("\n"); $("#email").focus(); return; }
-    let li = 0, ci = 0; log.textContent = "";
-    const step = () => {
-      if (li >= lines.length) { $("#email").focus(); return; }
-      log.textContent += lines[li][ci++];
-      if (ci >= lines[li].length) { log.textContent += "\n"; li++; ci = 0; setTimeout(step, 180); } else setTimeout(step, 16);
-    };
-    step();
-  }
   function showAs(which){
-    $("#login").style.display = which === "login" ? "grid" : "none";
+    $("#login").style.display = which === "login" ? "flex" : "none";
     document.body.classList.toggle("login-mode", which === "login");
-    if (which === "login") loginType();
+    if (which === "login") loginStart(); else { ttRun++; ttStage = "off"; }
     $("#admin").classList.toggle("on", which === "admin");
     if (which === "admin") {
       const id = session && session.user ? idOf(session.user.email) : "—";
@@ -760,18 +751,73 @@
     const tick = () => { const t = new Date().toLocaleTimeString([], { hour12: false }); if (el) el.textContent = t; if (el2) el2.textContent = t; };
     tick(); setInterval(tick, 1000);
   })();
-  $("#login-btn").addEventListener("click", async () => {
-    $("#login-error").textContent = "";
-    const email = toLoginEmail($("#email").value), password = $("#password").value;
-    if (!email || !password) { $("#login-error").textContent = "enter both fields"; return; }
-    const { data, error } = await supa.auth.signInWithPassword({ email, password });
-    if (error) { $("#login-error").textContent = error.message; return; }
-    session = data.session;
-    showAs("admin");
-    loadTracks();
-    loadOverview();
+  /* ================= terminal login: it waits at a prompt until you type "start" ================= */
+  const ttLog = $("#login-log");
+  let ttRun = 0, ttFast = false, ttStage = "off", ttFails = 0;
+  const ttSleep = ms => new Promise(r => setTimeout(r, (REDUCED || ttFast) ? 0 : ms));
+  const ttScroll = () => { const s = $("#tt-screen"); if (s) s.scrollTop = s.scrollHeight; };
+  async function ttSay(text, cls, speed){
+    const d = document.createElement("div"); if (cls) d.className = cls; ttLog.appendChild(d);
+    if (!text) { d.innerHTML = "&nbsp;"; return; }
+    if (REDUCED || ttFast) { d.textContent = text; ttScroll(); return; }
+    for (let i = 1; i <= text.length; i++) { if (ttFast) { d.textContent = text; break; } d.textContent = text.slice(0, i); if (i % 4 === 0) ttScroll(); await ttSleep(speed || 12); }
+    ttScroll();
+  }
+  function ttPrompt(which){                         // which: "cmd" | "user" | "pass" | null (nothing to type into)
+    ttStage = which || "busy";
+    [["cmd", "#tt-cmdline", "#tt-cmd"], ["user", "#tt-userline", "#email"], ["pass", "#tt-passline", "#password"]].forEach(([k, line, inp]) => {
+      $(line).hidden = k !== which;
+      if (k === which) { $(inp).value = ""; setTimeout(() => $(inp).focus(), 20); }
+    });
+    ttScroll();
+  }
+  const TT_BOOT = [
+    ["NIGHT·RACE GRID  //  ADMIN CONSOLE", "tt-hd"], ["PACE CORP. AUTHORISED USERS ONLY.", ""], ["", ""],
+    ["> POWER-ON SELF TEST ......... OK", ""], ["> MOUNTING /GRID/TRACKS ...... OK", ""], ["> MOUNTING /GRID/LISTENERS ... OK", ""],
+    ["> LINK ....................... SECURE", ""], ["> CONSOLE .................... LOCKED", ""], ["", ""],
+    ["SIGN-IN IS ON HOLD.", "tt-hd"], ["TYPE  start  AND PRESS ENTER TO BEGIN.", "tt-hd"], ["", ""]
+  ];
+  async function loginStart(){
+    const my = ++ttRun; ttFast = false; ttFails = 0; ttLog.textContent = ""; ttPrompt(null); ttStage = "boot"; $("#login-error").textContent = "";
+    for (const [t, c] of TT_BOOT) { if (my !== ttRun) return; await ttSay(t, c, t.startsWith(">") ? 8 : 14); await ttSleep(t.startsWith(">") ? 110 : 40); }
+    if (my !== ttRun) return;
+    ttPrompt("cmd");
+  }
+  const ttEcho = (ps, v) => { const d = document.createElement("div"); d.textContent = ps + " " + v; ttLog.appendChild(d); ttScroll(); };
+  addEventListener("keydown", e => { if (ttStage === "boot" && !e.ctrlKey && !e.metaKey && !e.altKey) ttFast = true; });   // any key skips the typing
+  $("#tt-screen").addEventListener("click", () => { if (getSelection().toString()) return; const i = ttStage === "cmd" ? "#tt-cmd" : ttStage === "user" ? "#email" : ttStage === "pass" ? "#password" : null; if (i) $(i).focus(); });
+  $("#tt-cmd").addEventListener("keydown", async e => {
+    if (e.key !== "Enter") return;
+    const v = e.target.value.trim(), cmd = v.toLowerCase(); ttEcho("grid@night-race:~$", v);
+    if (cmd === "start") { ttPrompt(null); await ttSay("> SIGN-IN RELEASED"); await ttSay("> IDENTIFY YOURSELF"); ttPrompt("user"); }
+    else if (cmd === "help") { await ttSay("start    begin sign-in", "tt-dim"); e.target.value = ""; }
+    else if (cmd === "clear") { ttLog.textContent = ""; e.target.value = ""; await ttSay("TYPE  start  AND PRESS ENTER TO BEGIN.", "tt-hd"); }
+    else if (v) { await ttSay("sh: " + v.split(/\s+/)[0] + ": command not found. type  start", "tt-dim", 6); e.target.value = ""; }
+    else e.target.value = "";                      // a bare Enter changes nothing: the console stays on hold
   });
-  $("#password").addEventListener("keydown", e => { if (e.key === "Enter") $("#login-btn").click(); });
+  $("#email").addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    const v = e.target.value.trim(); if (!v) return;
+    ttEcho("login:", v); ttPrompt("pass");
+  });
+  $("#password").addEventListener("keydown", async e => {
+    if (e.key !== "Enter") return;
+    const email = toLoginEmail($("#email").value), password = e.target.value; if (!password) return;
+    ttEcho("password:", "••••••••"); ttPrompt(null); $("#login-error").textContent = "";
+    await ttSay("> VERIFYING ...", "", 10);
+    let res; try { res = await supa.auth.signInWithPassword({ email, password }); } catch(err) { res = { error: { message: "network error" } }; }
+    $("#password").value = "";
+    if (res.error) {
+      ttFails++; $("#login-error").textContent = res.error.message;
+      await ttSay("> ACCESS DENIED // " + String(res.error.message || "").toUpperCase(), "tt-err", 8);
+      if (ttFails >= 3) { await ttSay("> TOO MANY TRIES. WAIT A MOMENT.", "tt-err", 8); await ttSleep(3000); ttFails = 0; }
+      await ttSay("> IDENTIFY YOURSELF"); ttPrompt("user"); return;
+    }
+    session = res.data.session;
+    await ttSay("> ACCESS GRANTED", "tt-ok", 14); await ttSleep(450);
+    ttRun++; ttStage = "off";
+    showAs("admin"); loadTracks(); loadOverview();
+  });
   $("#logout").addEventListener("click", async () => { await supa.auth.signOut(); session = null; showAs("login"); });
   supa.auth.onAuthStateChange((_event, s) => { session = s; });
 
@@ -892,6 +938,7 @@
           ({ error: insErr } = await supa.from("tracks").insert(base));
         }
         if (!insErr) {
+          await logAct("upload", "uploaded " + nameOf(base) + " to " + mode, { before: null, after: { path, mode }, undoable: false });
           const secs = await fileSeconds(file);
           if (secs) { const { error: dErr } = await supa.from("tracks").update({ duration: secs }).eq("path", path); if (dErr && /column|schema cache/i.test(dErr.message || "")) setStatus("Song saved. Run supabase-duration.sql so Radio mode knows song lengths.", true); }
         }
@@ -998,7 +1045,8 @@
       });
 
       row.querySelector(".intro-flag").addEventListener("click", async () => {
-        await supa.from("tracks").update({ intro: !t.intro }).eq("id", t.id);
+        const { error: inErr } = await supa.from("tracks").update({ intro: !t.intro }).eq("id", t.id);
+        if (!inErr) await logAct("intro", "intro " + (!t.intro ? "on" : "off") + " for " + nameOf(t), { row_id: t.id, before: { intro: !!t.intro }, after: { intro: !t.intro }, undoable: true });
         loadTracks();
       });
       row.querySelector(".lic").addEventListener("click", () => {
@@ -1038,6 +1086,7 @@
           if (needsCredit(lic) && !patch.attribution) { setStatus("This licence needs a credit line. Use Auto-fill credit.", true); return; }
           const { error } = await supa.from("tracks").update(patch).eq("id", t.id);
           if (error) { setStatus(/column|schema cache/i.test(error.message) ? "Run supabase-licenses.sql first, then try again." : "Save failed: " + error.message, true); return; }
+          await logAct("licence", "licence of " + nameOf(t) + " set to " + lic, { row_id: t.id, before: pick(t, Object.keys(patch)), after: patch, undoable: true });
           setStatus("Licence saved for " + t.title + ".");
           loadTracks();
         });
@@ -1046,7 +1095,8 @@
       row.querySelector(".rename").addEventListener("click", async () => {
         const title = prompt("Title:", t.title); if (title === null) return;
         const artist = prompt("Artist:", t.artist || ""); if (artist === null) return;
-        await supa.from("tracks").update({ title, artist }).eq("id", t.id);
+        const { error: rnErr } = await supa.from("tracks").update({ title, artist }).eq("id", t.id);
+        if (!rnErr) await logAct("rename", "renamed " + nameOf(t) + " to " + nameOf({ title, artist }), { row_id: t.id, before: { title: t.title, artist: t.artist == null ? null : t.artist }, after: { title, artist }, undoable: true });
         loadTracks();
       });
       row.querySelector(".move").addEventListener("click", async () => {
@@ -1057,6 +1107,7 @@
         const { count } = await supa.from("tracks").select("id", { count: "exact", head: true }).eq("mode", to);
         const { error: mvErr } = await supa.from("tracks").update({ mode: to, position: (count || 0) + 1 }).eq("id", t.id);
         if (mvErr) { setStatus("Move failed: " + mvErr.message, true); return; }
+        await logAct("move", "moved " + nameOf(t) + " from " + t.mode + " to " + to, { row_id: t.id, before: { mode: t.mode, position: t.position }, after: { mode: to, position: (count || 0) + 1 }, undoable: true });
         setStatus('Moved "' + t.title + '" to ' + to + ".");
         loadTracks();
       });
@@ -1066,19 +1117,24 @@
         if (storErr) setStatus("Warning — audio file may not have been removed: " + storErr.message, true);
         const { error: delErr } = await supa.from("tracks").delete().eq("id", t.id);
         if (delErr) { setStatus("Delete failed: " + delErr.message, true); return; }
+        await logAct("delete", "deleted for good " + nameOf(t) + " (" + t.mode + ")", { row_id: t.id, before: t, undoable: false, file_kept: false });
         selectedIds.delete(t.id);
         loadTracks();
       });
       if (!searching && !customSort && i > 0) row.querySelector(".up").addEventListener("click", async () => {
-        const other = data[i-1];
+        const other = data[i-1], bt = newBatch();
         await supa.from("tracks").update({ position: other.position }).eq("id", t.id);
         await supa.from("tracks").update({ position: t.position }).eq("id", other.id);
+        await logAct("reorder", "moved " + nameOf(t) + " up in " + t.mode, { row_id: t.id, before: { position: t.position }, after: { position: other.position }, undoable: true, batch: bt });
+        await logAct("reorder", "…and shifted " + nameOf(other), { row_id: other.id, before: { position: other.position }, after: { position: t.position }, undoable: true, batch: bt });
         loadTracks();
       });
       if (!searching && !customSort && i < data.length - 1) row.querySelector(".down").addEventListener("click", async () => {
-        const other = data[i+1];
+        const other = data[i+1], bt = newBatch();
         await supa.from("tracks").update({ position: other.position }).eq("id", t.id);
         await supa.from("tracks").update({ position: t.position }).eq("id", other.id);
+        await logAct("reorder", "moved " + nameOf(t) + " down in " + t.mode, { row_id: t.id, before: { position: t.position }, after: { position: other.position }, undoable: true, batch: bt });
+        await logAct("reorder", "…and shifted " + nameOf(other), { row_id: other.id, before: { position: other.position }, after: { position: t.position }, undoable: true, batch: bt });
         loadTracks();
       });
 
@@ -1114,7 +1170,7 @@
     $("#delete-selected").textContent = "Deleting…";
     setStatus("");
 
-    const { data: rows, error: selErr } = await supa.from("tracks").select("id,path").in("id", ids);
+    const { data: rows, error: selErr } = await supa.from("tracks").select("*").in("id", ids);
     if (selErr) { setStatus("Couldn't read those tracks: " + selErr.message, true); updateBulkbar(selectedIds.size); return; }
 
     const paths = (rows || []).map(r => r.path);
@@ -1126,6 +1182,7 @@
     const { error: delErr } = await supa.from("tracks").delete().in("id", ids);
     if (delErr) { setStatus("Delete failed: " + delErr.message, true); updateBulkbar(selectedIds.size); return; }
 
+    for (const r of rows || []) await logAct("delete", "deleted for good " + nameOf(r) + " (" + r.mode + ")", { row_id: r.id, before: r, undoable: false, file_kept: false });
     setStatus(ids.length + " track" + (ids.length === 1 ? "" : "s") + " deleted.");
     selectedIds.clear();
     loadTracks();
@@ -1415,82 +1472,379 @@
     cv.addEventListener("pointerleave", () => { mp.hoverXY = null; end(); });
   })();
 
-  /* ================= terminal (read-only) ================= */
+  /* ================= activity log + undo ================= */
+  let actReady = true;                         // flips to false when supabase-activity.sql has not been run
+  const TRACK_EDIT_KEYS = ["title","artist","mode","position","intro","license","license_url","source_url","license_checked","attribution"];
+  const pick = (o, keys) => { const r = {}; keys.forEach(k => { r[k] = o[k] === undefined ? null : o[k]; }); return r; };
+  const newBatch = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  async function logAct(action, summary, o){
+    o = o || {};
+    try {
+      const rec = {
+        action, summary: String(summary).slice(0, 300), table_name: "tracks",
+        row_id: o.row_id == null ? null : String(o.row_id), before: o.before || null, after: o.after || null,
+        undoable: !!o.undoable, file_kept: o.file_kept == null ? null : !!o.file_kept, batch: o.batch || null,
+        actor: session && session.user ? idOf(session.user.email) : null
+      };
+      const { error } = await supa.from("admin_activity").insert(rec);
+      if (error) { if (/admin_activity|schema cache|does not exist|relation/i.test(error.message || "")) actReady = false; return false; }
+      return true;
+    } catch(e){ return false; }
+  }
+  const stamp = iso => { const d = new Date(iso), f = n => String(n).padStart(2, "0"); return f(d.getMonth() + 1) + "-" + f(d.getDate()) + " " + f(d.getHours()) + ":" + f(d.getMinutes()); };
+  const nameOf = r => '"' + r.title + '"' + (r.artist ? " by " + r.artist : "");
+
+  /* ================= terminal ================= */
   const tmOut = $("#tm-out"), tmIn = $("#tm-input");
-  const tmHist = []; let tmPos = 0, tmBusy = false;
-  const COMMANDS = ["help","menu","clear","whoami","tracks","find","likes","plays","listeners","cities","health","licence","export","logout"];
+  const tmHist = []; let tmPos = 0, tmBusy = false, tmPending = null, tmList = [];
   function termFocus(){ setTimeout(() => tmIn.focus(), 30); }
-  function tmPrint(text, cls){
+  function tmPrint(text, cls, instant){
     const d = document.createElement("div"); if (cls) d.className = cls; tmOut.appendChild(d);
-    if (REDUCED || cls === "cmd" || text.length < 2) { d.textContent = text; tmOut.scrollTop = tmOut.scrollHeight; return; }
+    if (REDUCED || instant || cls === "cmd" || text.length < 2) { d.textContent = text; tmOut.scrollTop = tmOut.scrollHeight; return; }
     const step = Math.max(2, Math.ceil(text.length / 30)); let i = 0;
     const t = setInterval(() => { i += step; d.textContent = text.slice(0, i); tmOut.scrollTop = tmOut.scrollHeight; if (i >= text.length) clearInterval(t); }, 14);
   }
+  const tmRows = lines => lines.forEach(l => tmPrint(l, "", true));
   const padR = (v, n) => { v = String(v == null ? "" : v); return v.length > n ? v.slice(0, n - 1) + "…" : v.padEnd(n); };
   const padL = (v, n) => String(v == null ? "" : v).padStart(n);
+  const shortId = id => String(id).slice(0, 8);
+  const LANES = ["slow", "cool", "hype"];
+  const LIC_KEYS = { cc0: "CC0", pd: "Public domain", ccby4: "CC BY 4.0", ccby3: "CC BY 3.0", permission: "Written permission", other: "Other — checked" };
+
+  /* A "ref" names a track: @3 or @3-@7 (numbers from the last ls/find list) or the 8-character id that ls shows. */
+  async function tmResolve(args){
+    const out = { rows: [], rest: [], err: "" }; let i = 0, all = null;
+    for (; i < args.length; i++) {
+      const a = args[i]; let m;
+      if ((m = /^@(\d+)(?:-@?(\d+))?$/.exec(a))) {
+        if (!tmList.length) { out.err = "run ls or find first, so " + a + " means something"; return out; }
+        const lo = +m[1], hi = m[2] ? +m[2] : lo;
+        for (let n = Math.min(lo, hi); n <= Math.max(lo, hi); n++) { if (!tmList[n - 1]) { out.err = "there is no @" + n + " in the last list"; return out; } out.rows.push(tmList[n - 1]); }
+      } else if (/^[0-9a-f]{8}$/i.test(a)) {
+        if (!all) { const r = await fetchAll("tracks", "*"); if (r.error) { out.err = r.error.message; return out; } all = r.data; }
+        const hit = all.filter(r => String(r.id).toLowerCase().startsWith(a.toLowerCase()));
+        if (hit.length !== 1) { out.err = hit.length ? "id " + a + " matches more than one track" : "no track has id " + a; return out; }
+        out.rows.push(hit[0]);
+      } else break;
+    }
+    out.rest = args.slice(i);
+    const seen = new Set(); out.rows = out.rows.filter(r => !seen.has(r.id) && seen.add(r.id));
+    if (!out.rows.length) out.err = "name a track first: @1 from ls/find, or its 8-character id";
+    return out;
+  }
+  async function freshRows(rows){                       // re-read so "before" is what is in the database right now
+    const { data, error } = await supa.from("tracks").select("*").in("id", rows.map(r => r.id));
+    if (error) throw error;
+    const by = {}; data.forEach(r => { by[r.id] = r; });
+    return rows.map(r => by[r.id]).filter(Boolean);
+  }
+  function tmNote(){ if (!actReady) tmPrint("note: the activity log is not set up (run supabase-activity.sql), so this change was made but cannot be undone.", "err"); }
+
+  /* Edit helper: apply a patch to each row, log it (undoable) and report. */
+  async function tmEdit(action, rows, patchOf, summaryOf){
+    const batch = newBatch(); let ok = 0;
+    for (const r of rows) {
+      const patch = patchOf(r); if (!patch) continue;
+      const { error } = await supa.from("tracks").update(patch).eq("id", r.id);
+      if (error) { tmPrint("failed on " + nameOf(r) + ": " + error.message, "err"); continue; }
+      await logAct(action, summaryOf(r, patch), { row_id: r.id, before: pick(r, Object.keys(patch)), after: patch, undoable: true, batch });
+      ok++;
+    }
+    if (ok) { tmPrint(ok + " change" + (ok === 1 ? "" : "s") + " made. type undo to revert.", "dim"); tmNote(); loadTracks(); }
+    return ok;
+  }
+
+  async function tmAskYes(message, fn){
+    tmPrint(message + "  Type YES to confirm, anything else cancels.", "err");
+    tmPending = fn;
+  }
+
+  async function tmUndo(arg){
+    if (!actReady) { tmPrint("the activity log is not set up (run supabase-activity.sql), so there is nothing to undo.", "err"); return; }
+    let q = supa.from("admin_activity").select("*").neq("action", "undo").is("undone_at", null).order("id", { ascending: false }).limit(1);
+    if (arg) q = supa.from("admin_activity").select("*").eq("id", Number(arg)).eq("undoable", true).is("undone_at", null).limit(1);
+    const { data, error } = await q;
+    if (error) { tmPrint("error: " + error.message, "err"); return; }
+    if (!arg && data && data.length && !data[0].undoable) {   // never skip past a change that can't be reverted
+      tmPrint("the last change can't be undone: #" + data[0].id + " " + data[0].summary + ". older changes stay as they are.", "err"); return;
+    }
+    if (!data || !data.length) { tmPrint(arg ? "log #" + arg + " cannot be undone (not found, already undone, or not undoable)." : "nothing to undo.", "dim"); return; }
+    let entries = [data[0]];
+    if (data[0].batch) {
+      const b = await supa.from("admin_activity").select("*").eq("batch", data[0].batch).eq("undoable", true).is("undone_at", null).order("id", { ascending: false });
+      if (!b.error && b.data && b.data.length) entries = b.data;
+    }
+    let done = 0;
+    for (const e of entries) {
+      let err = null;
+      if (e.action === "rm") {
+        const { error: ie } = await supa.from("tracks").insert(e.before); err = ie;
+        if (err && /duplicate|already exists|unique/i.test(err.message || "")) err = { message: "that track is already back in the library" };
+      } else if (e.before && e.row_id) {
+        const cur = await supa.from("tracks").select("*").eq("id", e.row_id).limit(1);
+        if (cur.error) err = cur.error;
+        else if (!cur.data || !cur.data.length) err = { message: "the track no longer exists" };
+        else {
+          const changed = Object.keys(e.after || {}).some(k => JSON.stringify(cur.data[0][k] == null ? null : cur.data[0][k]) !== JSON.stringify(e.after[k] == null ? null : e.after[k]));
+          if (changed) tmPrint("note: #" + e.id + " was changed again after this edit; going back to the older values anyway.", "dim");
+          const { error: ue } = await supa.from("tracks").update(e.before).eq("id", e.row_id); err = ue;
+        }
+      }
+      if (err) { tmPrint("could not undo #" + e.id + ": " + err.message, "err"); continue; }
+      await supa.from("admin_activity").update({ undone_at: new Date().toISOString() }).eq("id", e.id);
+      await logAct("undo", "undid #" + e.id + ": " + e.summary, { row_id: e.row_id });
+      tmPrint("undone #" + e.id + ": " + e.summary);
+      done++;
+    }
+    if (done) loadTracks();
+  }
+
+  const HELP = [
+    "READ",
+    "  ls [slow|cool|hype] [page]   list tracks. each gets @1, @2 … and a short id",
+    "  find <text>                  search title, artist, licence or lane",
+    "  info <ref>                   everything about one track",
+    "  likes | plays                top 10 (also numbered @1…)",
+    "  listeners | cities           who is listening, and where",
+    "  stats                        quick totals",
+    "  health                       check every audio file",
+    "  licence missing              tracks with no licence",
+    "  activity [n]                 the last n changes (default 15)",
+    "  trash                        removed tracks you can still bring back",
+    "EDIT  (every change is logged, and undo reverts it)",
+    "  rename <ref> <title> [| <artist>]",
+    "  artist <ref…> <name>",
+    "  mv <ref…> <slow|cool|hype>   move to the end of that lane",
+    "  up <ref> | down <ref>        shift one place in its lane",
+    "  intro <ref…> on|off",
+    "  lic <ref…> <cc0|ccby4|ccby3|pd|permission|other> [track page link]",
+    "  rm <ref…>                    take out of the library, keep the file (undoable)",
+    "  rm <ref…> --purge            also delete the file for good (asks YES, no undo)",
+    "  undo [log id]                revert the last change, or that log entry's batch",
+    "  purge <log id|all>           delete the files of removed tracks for good (asks YES)",
+    "  refs: @3, @3-@7 (from the last list) or an 8-character id. you can list several.",
+    "OTHER",
+    "  export tracks|credits|licences|listeners   download a file",
+    "  whoami | date | clear | logout",
+    "  menu                         back to menu mode (or press Ctrl+`)"
+  ];
+
+  function lstLines(rows, withMeta){
+    return [padR("@", 4) + padR("ID", 10) + padR("LANE", 6) + padR("#", 4) + padR("TITLE", 30) + padR("ARTIST", 22) + padR("LICENCE", 12) + padL("♥", 4) + padL("▶", 6)]
+      .concat(rows.map((r, i) => padR("@" + (i + 1), 4) + padR(shortId(r.id), 10) + padR(r.mode, 6) + padR(r.position, 4) + padR(r.title, 30) + padR(r.artist, 22) + padR(r.license || "—", 12) + padL(r.up, 4) + padL(r.plays, 6)));
+  }
+
+  const CMD = {
+    help(){ tmRows(HELP); },
+    menu(){ setAdminMode("menu"); },
+    exit(){ setAdminMode("menu"); },
+    clear(){ tmOut.textContent = ""; },
+    whoami(){ tmPrint(session && session.user ? idOf(session.user.email) : "not signed in"); },
+    date(){ tmPrint(new Date().toString()); },
+    logout(){ $("#logout").click(); },
+
+    async ls(args){
+      const rows = await buildLikesRows();
+      const lane = args.find(a => LANES.includes(a.toLowerCase())), pg = Math.max(1, parseInt(args.find(a => /^\d+$/.test(a)) || "1", 10));
+      let list = lane ? rows.filter(r => r.mode === lane.toLowerCase()) : rows;
+      list.sort((a, b) => a.mode.localeCompare(b.mode) || a.position - b.position || String(a.id).localeCompare(String(b.id)));
+      const total = list.length; list = list.slice((pg - 1) * 40, pg * 40); tmList = list;
+      tmRows(lstLines(list));
+      tmPrint(total + " track" + (total === 1 ? "" : "s") + (total > 40 ? " — page " + pg + " of " + Math.ceil(total / 40) + " (ls " + (lane || "") + " " + (pg + 1) + ")" : ""), "dim", true);
+    },
+    async find(args, rest){
+      if (!rest) { tmPrint("usage: find <text>", "err"); return; }
+      const q = rest.toLowerCase(), rows = (await buildLikesRows()).filter(r => (r.title + " " + (r.artist || "") + " " + (r.license || "") + " " + r.mode).toLowerCase().includes(q));
+      rows.sort((a, b) => a.mode.localeCompare(b.mode) || a.position - b.position);
+      tmList = rows.slice(0, 40); tmRows(lstLines(tmList));
+      tmPrint(rows.length + " found" + (rows.length > 40 ? " (showing 40)" : ""), "dim", true);
+    },
+    async info(args){
+      const t = await tmResolve(args); if (t.err) { tmPrint(t.err, "err"); return; }
+      const rows = await buildLikesRows();
+      t.rows.slice(0, 5).forEach(x => {
+        const r = rows.find(y => y.id === x.id) || x;
+        tmRows(["", ...Object.entries(r).filter(([k, v]) => v !== null && v !== "" && v !== undefined).map(([k, v]) => padR(k, 16) + String(v))]);
+      });
+    },
+    async likes(){ await topList("up"); },
+    async plays(){ await topList("plays"); },
+    async stats(){
+      const rows = await buildLikesRows();
+      LANES.forEach(l => { const x = rows.filter(r => r.mode === l); tmPrint(padR(l, 6) + padL(x.length, 3) + " songs   " + padL(x.filter(r => r.license).length, 3) + " licensed   " + padL(x.filter(r => !r.license).length, 3) + " without a licence", "", true); });
+      tmPrint(padR("total", 6) + padL(rows.length, 3) + " songs   " + padL(rows.reduce((a, r) => a + r.plays, 0), 6) + " plays   " + padL(rows.reduce((a, r) => a + r.up, 0), 4) + " likes", "", true);
+      if (actReady) { const { data } = await supa.from("admin_activity").select("at,summary").order("id", { ascending: false }).limit(1); if (data && data[0]) tmPrint("last change " + stamp(data[0].at) + ": " + data[0].summary, "dim", true); }
+    },
+    async listeners(){
+      const { data, error } = await fetchAll("listener_sessions", "*");
+      if (error) { tmPrint("error: " + error.message, "err"); return; }
+      const now = Date.now(), w = ms => data.filter(r => now - new Date(r.last_seen).getTime() <= ms).length;
+      tmPrint("live now: " + w(120000) + "   24h: " + w(86400000) + "   7d: " + w(7 * 86400000) + "   all time: " + data.length);
+      const top = key => { const m = {}; data.forEach(r => { const v = (key === "country" ? ctryOf(r) : r[key]) || "unknown"; m[v] = (m[v] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 5).map(e => e[0] + " " + e[1]).join(", "); };
+      ["country", "device_type", "os", "browser"].forEach(k => tmPrint(padR(k, 12) + top(k)));
+    },
+    async cities(){
+      const { data, error } = await fetchAll("listener_sessions", "*");
+      if (error) { tmPrint("error: " + error.message, "err"); return; }
+      const m = {}; data.forEach(r => { if (r.lat == null) return; const k = (r.city || "unknown") + ", " + (r.country || "?"); m[k] = (m[k] || 0) + 1; });
+      const top = Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      top.forEach(([k, n], i) => tmPrint(padL(i + 1, 2) + ". " + padR(k, 34) + padL(n, 5), "", true));
+      tmPrint(top.length ? "located " + data.filter(r => r.lat != null).length + " of " + data.length + " listeners" : "no locations yet (run supabase-geo.sql and deploy the hello function)", "dim");
+    },
+    async health(){
+      tmPrint("checking files, this can take a minute…", "dim");
+      await runHealth();
+      const c = l => healthRows.filter(r => r.level === l).length;
+      tmPrint("ok " + c("ok") + "   warnings " + c("warn") + "   broken " + c("bad"));
+      healthRows.filter(r => r.level !== "ok").forEach(r => tmPrint("  " + r.level.toUpperCase() + "  " + r.t.mode + "  " + r.t.title + " — " + r.msg, r.level === "bad" ? "err" : ""));
+    },
+    async licence(args){
+      if (args[0] !== "missing") { tmPrint("usage: licence missing", "err"); return; }
+      const rows = (await buildLikesRows()).filter(r => !r.license); tmList = rows.slice(0, 60);
+      tmRows(lstLines(tmList));
+      tmPrint(rows.length ? rows.length + " without a licence" + (rows.length > 60 ? " (showing 60)" : "") : "every track has a licence", "dim", true);
+    },
+    export(args){
+      const map = { tracks: "#export-tracks", credits: "#export-credits", licences: "#export-licences", licenses: "#export-licences", listeners: "#export-listeners" };
+      if (!map[args[0]]) { tmPrint("usage: export tracks|credits|licences|listeners", "err"); return; }
+      $(map[args[0]]).click(); tmPrint("download started");
+    },
+
+    async activity(args){
+      if (!actReady) { tmPrint("the activity log is not set up. run supabase-activity.sql in Supabase.", "err"); return; }
+      const n = Math.min(100, Math.max(1, parseInt(args[0] || "15", 10) || 15));
+      const { data, error } = await supa.from("admin_activity").select("*").order("id", { ascending: false }).limit(n);
+      if (error) { if (/admin_activity|schema cache|relation/i.test(error.message)) actReady = false; tmPrint(/admin_activity|schema cache|relation/i.test(error.message) ? "the activity log is not set up. run supabase-activity.sql in Supabase." : "error: " + error.message, "err"); return; }
+      if (!data.length) { tmPrint("no activity yet.", "dim"); return; }
+      tmPrint(padR("LOG", 6) + padR("WHEN", 13) + padR("ACTION", 10) + "WHAT", "dim", true);
+      data.forEach(e => tmPrint(padR("#" + e.id, 6) + padR(stamp(e.at), 13) + padR(e.action, 10) + e.summary + (e.undone_at ? "  [undone]" : e.undoable ? "  [can undo]" : ""), e.undone_at ? "dim" : "", true));
+    },
+    async trash(){
+      if (!actReady) { tmPrint("the activity log is not set up. run supabase-activity.sql in Supabase.", "err"); return; }
+      const { data, error } = await supa.from("admin_activity").select("*").eq("action", "rm").eq("undoable", true).is("undone_at", null).order("id", { ascending: false });
+      if (error) { tmPrint("error: " + error.message, "err"); return; }
+      if (!data.length) { tmPrint("trash is empty.", "dim"); return; }
+      tmPrint(padR("LOG", 6) + padR("REMOVED", 13) + padR("LANE", 6) + "TRACK", "dim", true);
+      data.forEach(e => tmPrint(padR("#" + e.id, 6) + padR(stamp(e.at), 13) + padR(e.before && e.before.mode, 6) + nameOf(e.before || {}), "", true));
+      tmPrint(data.length + " removed track" + (data.length === 1 ? "" : "s") + ". their files are still in storage (and still reachable by link). undo " + "<log id> brings one back; purge <log id|all> deletes the files.", "dim", true);
+    },
+
+    async rename(args){
+      const t = await tmResolve(args.slice(0, 1)); if (t.err) { tmPrint(t.err, "err"); return; }
+      const text = args.slice(1).join(" ").trim(); if (!text) { tmPrint("usage: rename <ref> <title> [| <artist>]", "err"); return; }
+      const [title, artist] = text.split("|").map(s => s.trim());
+      const rows = await freshRows(t.rows);
+      await tmEdit("rename", rows, r => { const p = { title }; if (artist !== undefined) p.artist = artist; return p; }, (r, p) => "renamed " + nameOf(r) + " to " + nameOf({ title: p.title, artist: p.artist !== undefined ? p.artist : r.artist }));
+    },
+    async artist(args){
+      const t = await tmResolve(args); if (t.err) { tmPrint(t.err, "err"); return; }
+      const name = t.rest.join(" ").trim(); if (!name) { tmPrint("usage: artist <ref…> <name>", "err"); return; }
+      await tmEdit("artist", await freshRows(t.rows), r => ({ artist: name }), (r, p) => "artist of " + nameOf(r) + " set to " + name);
+    },
+    async mv(args){
+      const t = await tmResolve(args); if (t.err) { tmPrint(t.err, "err"); return; }
+      const to = (t.rest[0] || "").toLowerCase(); if (!LANES.includes(to)) { tmPrint("usage: mv <ref…> <slow|cool|hype>", "err"); return; }
+      const { count } = await supa.from("tracks").select("id", { count: "exact", head: true }).eq("mode", to);
+      let pos = count || 0;
+      await tmEdit("move", (await freshRows(t.rows)).filter(r => r.mode !== to), r => ({ mode: to, position: ++pos }), (r, p) => "moved " + nameOf(r) + " from " + r.mode + " to " + to);
+    },
+    async up(args){ await shift(args, -1); },
+    async down(args){ await shift(args, 1); },
+    async intro(args){
+      const t = await tmResolve(args); if (t.err) { tmPrint(t.err, "err"); return; }
+      const v = (t.rest[0] || "").toLowerCase(); if (!["on", "off"].includes(v)) { tmPrint("usage: intro <ref…> on|off", "err"); return; }
+      await tmEdit("intro", await freshRows(t.rows), r => ({ intro: v === "on" }), (r, p) => "intro " + v + " for " + nameOf(r));
+    },
+    async lic(args){
+      const t = await tmResolve(args); if (t.err) { tmPrint(t.err, "err"); return; }
+      const key = (t.rest[0] || "").toLowerCase(), lic = LIC_KEYS[key];
+      if (!lic) { tmPrint("usage: lic <ref…> <cc0|ccby4|ccby3|pd|permission|other> [track page link]", "err"); return; }
+      const src = (t.rest[1] || "").trim(), today = new Date().toISOString().slice(0, 10);
+      if (src && !/^https?:\/\//i.test(src)) { tmPrint("the track page link must start with http:// or https://", "err"); return; }
+      await tmEdit("licence", await freshRows(t.rows), r => ({
+        license: lic, license_url: licUrl(lic) || null, source_url: src || r.source_url || null, license_checked: today,
+        attribution: needsCredit(lic) ? '"' + r.title + '"' + (r.artist ? " by " + r.artist : "") + ((src || r.source_url) ? " (" + (src || r.source_url) + ")" : "") + ", licensed under " + lic + "." : null
+      }), (r, p) => "licence of " + nameOf(r) + " set to " + lic);
+      tmPrint("only mark a licence after you opened the track's own page and confirmed it.", "dim");
+    },
+    async rm(args){
+      const purge = args.includes("--purge"), t = await tmResolve(args.filter(a => a !== "--purge")); if (t.err) { tmPrint(t.err, "err"); return; }
+      const rows = await freshRows(t.rows); if (!rows.length) { tmPrint("those tracks are already gone.", "err"); return; }
+      const doIt = async () => {
+        const batch = newBatch(); let n = 0;
+        if (purge) { const { error } = await removeFiles(rows.map(r => r.path)); if (error) { tmPrint("could not delete the files: " + error.message + ". nothing was removed.", "err"); return; } }
+        for (const r of rows) {
+          const { error } = await supa.from("tracks").delete().eq("id", r.id);
+          if (error) { tmPrint("failed on " + nameOf(r) + ": " + error.message, "err"); continue; }
+          await logAct(purge ? "rm-purge" : "rm", (purge ? "deleted for good " : "removed ") + nameOf(r) + " (" + r.mode + ")", { row_id: r.id, before: r, undoable: !purge, file_kept: !purge, batch });
+          n++;
+        }
+        if (!n) return;
+        tmPrint(n + " track" + (n === 1 ? "" : "s") + (purge ? " deleted for good." : " removed. the audio file" + (n === 1 ? " is" : "s are") + " still in storage and still reachable by link. undo brings " + (n === 1 ? "it" : "them") + " back; purge deletes the file" + (n === 1 ? "" : "s") + "."), purge ? "" : "dim");
+        tmNote(); loadTracks();
+      };
+      if (purge) await tmAskYes("This deletes " + rows.length + " track" + (rows.length === 1 ? "" : "s") + " AND the audio file" + (rows.length === 1 ? "" : "s") + " for good: " + rows.slice(0, 3).map(r => r.title).join(", ") + (rows.length > 3 ? " …" : "") + ". It cannot be undone.", doIt);
+      else await doIt();
+    },
+    async undo(args){ await tmUndo(args[0] && args[0].replace(/^#/, "")); },
+    async purge(args){
+      if (!actReady) { tmPrint("the activity log is not set up (run supabase-activity.sql).", "err"); return; }
+      const arg = (args[0] || "").replace(/^#/, "");
+      if (!arg) { tmPrint("usage: purge <log id|all>   (see trash)", "err"); return; }
+      let q = supa.from("admin_activity").select("*").eq("action", "rm").eq("undoable", true).is("undone_at", null);
+      if (arg !== "all") q = q.eq("id", Number(arg));
+      const { data, error } = await q; if (error) { tmPrint("error: " + error.message, "err"); return; }
+      if (!data.length) { tmPrint("nothing in trash matches.", "dim"); return; }
+      await tmAskYes("This deletes the audio file" + (data.length === 1 ? "" : "s") + " of " + data.length + " removed track" + (data.length === 1 ? "" : "s") + " for good. They can no longer be brought back.", async () => {
+        const { error: fe } = await removeFiles(data.map(e => e.before.path)); if (fe) { tmPrint("could not delete the files: " + fe.message, "err"); return; }
+        for (const e of data) await supa.from("admin_activity").update({ undoable: false, file_kept: false, summary: e.summary + " (file purged)" }).eq("id", e.id);
+        await logAct("purge", "deleted the files of " + data.length + " removed track" + (data.length === 1 ? "" : "s"), {});
+        tmPrint(data.length + " file" + (data.length === 1 ? "" : "s") + " deleted.");
+      });
+    }
+  };
+  async function topList(key){
+    const rows = await buildLikesRows(); rows.sort((a, b) => b[key] - a[key]); tmList = rows.slice(0, 10);
+    tmRows(lstLines(tmList));
+  }
+  async function shift(args, dir){
+    const t = await tmResolve(args.slice(0, 1)); if (t.err) { tmPrint(t.err, "err"); return; }
+    const [r] = await freshRows(t.rows); if (!r) { tmPrint("that track is gone.", "err"); return; }
+    const { data, error } = await supa.from("tracks").select("id,title,artist,position,mode").eq("mode", r.mode).order("position", { ascending: true });
+    if (error) { tmPrint("error: " + error.message, "err"); return; }
+    data.sort((a, b) => a.position - b.position || String(a.id).localeCompare(String(b.id)));
+    const i = data.findIndex(x => x.id === r.id), o = data[i + dir];
+    if (!o) { tmPrint(nameOf(r) + " is already " + (dir < 0 ? "first" : "last") + " in " + r.mode + ".", "dim"); return; }
+    const mine = r.position, theirs = o.position, batch = newBatch();
+    const newMine = mine === theirs ? theirs + dir : theirs, newTheirs = mine === theirs ? theirs : mine;
+    for (const [row, from, to] of [[r, mine, newMine], [o, theirs, newTheirs]]) {
+      if (from === to) continue;
+      const { error: ue } = await supa.from("tracks").update({ position: to }).eq("id", row.id);
+      if (ue) { tmPrint("failed: " + ue.message, "err"); return; }
+      await logAct("reorder", (row === r ? "moved " + nameOf(r) + (dir < 0 ? " up" : " down") + " in " + r.mode : "…and shifted " + nameOf(row)), { row_id: row.id, before: { position: from }, after: { position: to }, undoable: true, batch });
+    }
+    tmPrint("moved " + nameOf(r) + (dir < 0 ? " up" : " down") + " in " + r.mode + ".", "", true); tmNote(); loadTracks();
+  }
+  const COMMANDS = Object.keys(CMD);
   async function termRun(line){
     const parts = line.trim().split(/\s+/), cmd = (parts[0] || "").toLowerCase(), args = parts.slice(1), rest = args.join(" ");
     if (!cmd) return;
-    switch (cmd) {
-      case "help":
-        tmPrint(["help                 this list","menu                 back to menu mode (or press Ctrl+`)","clear                clear the screen","whoami               who is signed in","tracks [slow|cool|hype]   list tracks","find <text>          search title / artist","likes                top 10 by likes","plays                top 10 by plays","listeners            audience summary (hashed IP only)","cities               top 10 places listeners are in","health               check every file plays","licence missing      tracks with no licence","export tracks|credits|licences|listeners   download a file","logout               sign out"].join("\n"), "dim"); break;
-      case "menu": case "exit": setAdminMode("menu"); break;
-      case "clear": tmOut.textContent = ""; break;
-      case "whoami": tmPrint(session && session.user ? idOf(session.user.email) : "not signed in"); break;
-      case "tracks": case "find": {
-        const rows = (await buildLikesRows());
-        let list = rows;
-        if (cmd === "tracks" && args[0]) list = rows.filter(r => r.mode === args[0].toLowerCase());
-        if (cmd === "find") { if (!rest) { tmPrint("usage: find <text>", "err"); break; } const q = rest.toLowerCase(); list = rows.filter(r => (r.title + " " + (r.artist || "")).toLowerCase().includes(q)); }
-        list.sort((a, b) => a.mode.localeCompare(b.mode) || a.position - b.position);
-        tmPrint(padR("LANE", 6) + padR("#", 4) + padR("TITLE", 30) + padR("ARTIST", 22) + padL("♥", 4) + padL("▶", 6), "dim");
-        list.slice(0, 60).forEach(r => tmPrint(padR(r.mode, 6) + padR(r.position, 4) + padR(r.title, 30) + padR(r.artist, 22) + padL(r.up, 4) + padL(r.plays, 6)));
-        tmPrint(list.length + " track" + (list.length === 1 ? "" : "s") + (list.length > 60 ? " (showing 60)" : ""), "dim"); break; }
-      case "likes": case "plays": {
-        const rows = await buildLikesRows(), key = cmd === "likes" ? "up" : "plays";
-        rows.sort((a, b) => b[key] - a[key]);
-        rows.slice(0, 10).forEach((r, i) => tmPrint(padL(i + 1, 2) + ". " + padR(r.title, 32) + padR(r.artist, 22) + padL(r[key], 5)));
-        break; }
-      case "listeners": {
-        const { data, error } = await fetchAll("listener_sessions", "*");
-        if (error) { tmPrint("error: " + error.message, "err"); break; }
-        const now = Date.now(), w = ms => data.filter(r => now - new Date(r.last_seen).getTime() <= ms).length;
-        tmPrint("live now: " + w(120000) + "   24h: " + w(86400000) + "   7d: " + w(7 * 86400000) + "   all time: " + data.length);
-        const top = key => { const m = {}; data.forEach(r => { const v = (key === "country" ? ctryOf(r) : r[key]) || "unknown"; m[v] = (m[v] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 5).map(e => e[0] + " " + e[1]).join(", "); };
-        ["country", "device_type", "os", "browser"].forEach(k => tmPrint(padR(k, 12) + top(k)));
-        break; }
-      case "cities": {
-        const { data, error } = await fetchAll("listener_sessions", "*");
-        if (error) { tmPrint("error: " + error.message, "err"); break; }
-        const m = {}; data.forEach(r => { if (r.lat == null) return; const k = (r.city || "unknown") + ", " + (r.country || "?"); m[k] = (m[k] || 0) + 1; });
-        const top = Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 10);
-        top.forEach(([k, n], i) => tmPrint(padL(i + 1, 2) + ". " + padR(k, 34) + padL(n, 5)));
-        tmPrint(top.length ? "located " + data.filter(r => r.lat != null).length + " of " + data.length + " listeners" : "no locations yet (run supabase-geo.sql and deploy the new hello function)", "dim"); break; }
-      case "health": {
-        tmPrint("checking files, this can take a minute…", "dim");
-        await runHealth();
-        const c = l => healthRows.filter(r => r.level === l).length;
-        tmPrint("ok " + c("ok") + "   warnings " + c("warn") + "   broken " + c("bad"));
-        healthRows.filter(r => r.level !== "ok").forEach(r => tmPrint("  " + r.level.toUpperCase() + "  " + r.t.mode + "  " + r.t.title + " — " + r.msg, r.level === "bad" ? "err" : ""));
-        break; }
-      case "licence": case "license": {
-        if (args[0] !== "missing") { tmPrint("usage: licence missing", "err"); break; }
-        const rows = (await buildLikesRows()).filter(r => !r.license);
-        rows.forEach(r => tmPrint(padR(r.mode, 6) + padR(r.title, 32) + r.artist));
-        tmPrint(rows.length ? rows.length + " without a licence" : "every track has a licence", "dim"); break; }
-      case "export": {
-        const map = { tracks: "#export-tracks", credits: "#export-credits", licences: "#export-licences", licenses: "#export-licences", listeners: "#export-listeners" };
-        if (!map[args[0]]) { tmPrint("usage: export tracks|credits|licences|listeners", "err"); break; }
-        $(map[args[0]]).click(); tmPrint("download started"); break; }
-      case "logout": $("#logout").click(); break;
-      default:
-        tmPrint("unknown command: " + cmd + " (type help)", "err");
-    }
+    const alias = { tracks: "ls", license: "licence", remove: "rm", delete: "rm", log: "activity", history: "activity", "?": "help" };
+    const fn = CMD[alias[cmd] || cmd];
+    if (!fn || !Object.prototype.hasOwnProperty.call(CMD, alias[cmd] || cmd)) { tmPrint("unknown command: " + cmd + " (type help)", "err"); return; }
+    await fn(args, rest);
   }
   tmIn.addEventListener("keydown", async e => {
     if (e.key === "Enter") {
       if (tmBusy) return;
       const line = tmIn.value; tmIn.value = "";
+      if (tmPending) {                               // waiting for YES
+        const fn = tmPending; tmPending = null;
+        tmPrint("grid@night-race › " + line, "cmd");
+        if (line.trim() === "YES") { tmBusy = true; try { await fn(); } catch(err) { tmPrint("error: " + (err && err.message || err), "err"); } tmBusy = false; }
+        else tmPrint("cancelled.", "dim");
+        termFocus(); return;
+      }
       if (!line.trim()) return;
       tmHist.push(line); tmPos = tmHist.length;
       tmPrint("grid@night-race › " + line, "cmd");
@@ -1505,7 +1859,7 @@
     }
   });
   $("#tm-win").addEventListener("click", () => { if (!getSelection().toString()) tmIn.focus(); });
-  tmPrint("NIGHT RACE GRID TERMINAL — read-only. type 'help'.", "dim");
+  tmPrint("NIGHT RACE GRID TERMINAL. type 'help'. every change is logged; 'undo' reverts the last one.", "dim");
 
   /* ================= tools ================= */
   $("#export-tracks").addEventListener("click", async () => {
@@ -1594,7 +1948,12 @@
     if (!confirm("Move " + ids.length + " song" + (ids.length === 1 ? "" : "s") + " to " + to + "?")) return;
     const { count } = await supa.from("tracks").select("id", { count: "exact", head: true }).eq("mode", to);
     let pos = count || 0, failed = 0;
-    for (const id of ids) { const { error } = await supa.from("tracks").update({ mode: to, position: ++pos }).eq("id", id); if (error) failed++; }
+    const bm = newBatch();
+    for (const id of ids) {
+      const old = currentTracks.find(x => x.id === id), np = ++pos;
+      const { error } = await supa.from("tracks").update({ mode: to, position: np }).eq("id", id);
+      if (error) failed++; else if (old) await logAct("move", "moved " + nameOf(old) + " from " + old.mode + " to " + to, { row_id: id, before: { mode: old.mode, position: old.position }, after: { mode: to, position: np }, undoable: true, batch: bm });
+    }
     setStatus(failed ? failed + " could not be moved." : ids.length + " moved to " + to + ".", !!failed);
     selectedIds.clear(); loadTracks();
   });
@@ -1603,6 +1962,7 @@
     const artist = prompt("Artist name for the " + ids.length + " selected song" + (ids.length === 1 ? "" : "s") + ":", "");
     if (artist === null) return;
     const { error } = await supa.from("tracks").update({ artist: artist.trim() }).in("id", ids);
+    if (!error) { const ba = newBatch(); for (const id of ids) { const old = currentTracks.find(x => x.id === id); if (old) await logAct("artist", "artist of " + nameOf(old) + " set to " + artist.trim(), { row_id: id, before: { artist: old.artist == null ? null : old.artist }, after: { artist: artist.trim() }, undoable: true, batch: ba }); } }
     setStatus(error ? "Failed: " + error.message : "Artist updated for " + ids.length + " songs.", !!error);
     loadTracks();
   });
@@ -1613,13 +1973,19 @@
     const src = prompt("Track page link for these songs (optional; for a mixed batch leave empty and add links one by one with §):", "");
     if (src === null) return;
     if (!confirm("Mark " + ids.length + " song" + (ids.length === 1 ? "" : "s") + " as " + lic + "? Only do this if you have checked each track page.")) return;
-    const { data: rows, error: selErr } = await supa.from("tracks").select("id,title,artist").in("id", ids);
+    const { data: rows, error: selErr } = await supa.from("tracks").select("*").in("id", ids);
     if (selErr) { setStatus("Failed: " + selErr.message, true); return; }
     const today = new Date().toISOString().slice(0, 10);
     const results = await Promise.all(rows.map(r => supa.from("tracks").update({
       license: lic, license_url: licUrl(lic) || null, source_url: src.trim() || null, license_checked: today,
       attribution: needsCredit(lic) ? '"' + r.title + '"' + (r.artist ? " by " + r.artist : "") + (src.trim() ? " (" + src.trim() + ")" : "") + ", licensed under " + lic + "." : null
     }).eq("id", r.id)));
+    const bl = newBatch();
+    for (let k = 0; k < rows.length; k++) {
+      if (results[k].error) continue; const r = rows[k];
+      const after = { license: lic, license_url: licUrl(lic) || null, source_url: src.trim() || null, license_checked: today, attribution: needsCredit(lic) ? '"' + r.title + '"' + (r.artist ? " by " + r.artist : "") + (src.trim() ? " (" + src.trim() + ")" : "") + ", licensed under " + lic + "." : null };
+      await logAct("licence", "licence of " + nameOf(r) + " set to " + lic, { row_id: r.id, before: pick(r, Object.keys(after)), after, undoable: true, batch: bl });
+    }
     const bad = results.filter(x => x.error);
     setStatus(bad.length ? (/column|schema cache/i.test(bad[0].error.message) ? "Run supabase-licenses.sql first." : bad.length + " failed: " + bad[0].error.message) : "Licence applied to " + rows.length + " songs.", bad.length > 0);
     loadTracks();
@@ -1659,6 +2025,7 @@
       await removeFiles([r.t.path]);
       const { error } = await supa.from("tracks").delete().eq("id", r.t.id);
       if (error) { setStatus("Delete failed: " + error.message, true); return; }
+      await logAct("delete", "deleted for good " + nameOf(r.t) + " (" + r.t.mode + ")", { row_id: r.t.id, before: r.t, undoable: false, file_kept: false });
       healthRows = healthRows.filter(x => x.t.id !== r.t.id); renderHealth(); setStatus("Deleted.");
     }));
   }
