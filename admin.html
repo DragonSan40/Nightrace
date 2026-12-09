@@ -504,7 +504,7 @@
     </div>
 
     <div class="artist-field">
-      <label for="upload-license">Licence for the next upload (required for new songs)</label>
+      <label for="upload-license">Licence for files whose name has none (a name like Song - Artist - CC0.mp3 sets its own)</label>
       <select id="upload-license"><option value="">— choose a licence —</option></select>
     </div>
     <div class="artist-field">
@@ -513,7 +513,7 @@
     </div>
 
     <div class="dropzone" id="dropzone">
-      Drop MP3s here, or click to choose files — uploads go to the selected lane above
+      Drop MP3s here, or click to choose files — uploads go to the selected lane above. Best file name: Song Name - Artist - CC0.mp3
       <input id="picker" type="file" accept="audio/*" multiple>
     </div>
 
@@ -575,6 +575,8 @@
       <div class="toolrow"><p><strong>Export tracks (CSV)</strong>Every track with lane, order, likes and dislikes. Opens in Excel or Sheets.</p><button class="btn" id="export-tracks" type="button">Download</button></div>
       <div class="toolrow"><p><strong>Credits list (text)</strong>Ready-to-paste credit lines for every song that needs one (CC BY, written permission). Use it for the credits page.</p><button class="btn" id="export-credits" type="button">Download</button></div>
       <div class="toolrow"><p><strong>Licence report (CSV)</strong>Every song with its licence, proof link and check date. Keep a copy as your paper trail.</p><button class="btn" id="export-licences" type="button">Download</button></div>
+      <div class="toolrow"><p><strong>Import licences (CSV)</strong>Fills licence, track page, licence link, credit text and check date for many songs at once. Use the same columns as the licence report (Lane, Song, Artist, Licence, Track page, Licence link, Credit text, Last checked). Songs are matched by name and artist. You see a preview first, nothing changes until you click Apply, and <b>undo</b> in the terminal reverts the whole import.</p><button class="btn" id="import-licences" type="button">Choose CSV</button><input id="import-licences-file" type="file" accept=".csv,text/csv" style="display:none" aria-label="Licence CSV file"></div>
+      <div id="licimp" aria-live="polite"></div>
       <div class="toolrow"><p><strong>Export listeners (CSV)</strong>The anonymous listener rows shown on the Listeners page.</p><button class="btn" id="export-listeners" type="button">Download</button></div>
       <div class="toolrow"><p><strong>Clear old listener stats</strong>Deletes listener rows not seen for 30 days. Good housekeeping for privacy.</p><button class="btn danger" id="clear-old" type="button">Clear</button></div>
     </section>
@@ -587,7 +589,7 @@
         <ol class="note" style="margin:0;padding-left:1.1rem">
           <li>Open the track's own page and confirm the licence (CC0, CC-BY or public domain).</li>
           <li>Save the track page link and licence in your tracker sheet.</li>
-          <li>Name the file <b>Song Name - Artist.mp3</b> so the upload fills both fields.</li>
+          <li>Name the file <b>Song Name - Artist - CC0.mp3</b> (or CC BY 4.0, CC BY 3.0, CC BY) so the upload fills the song, artist and licence.</li>
           <li>Upload it in the Tracks tab, then check it plays in the right lane.</li>
         </ol></div>
     </section>
@@ -837,6 +839,7 @@
     { v: "Public domain", label: "Public domain", url: "" },
     { v: "CC BY 4.0", label: "CC BY 4.0 (credit required)", url: "https://creativecommons.org/licenses/by/4.0/" },
     { v: "CC BY 3.0", label: "CC BY 3.0 (credit required)", url: "https://creativecommons.org/licenses/by/3.0/" },
+    { v: "CC BY", label: "CC BY, version not stated (credit required; confirm the version later)", url: "https://creativecommons.org/licenses/" },
     { v: "Written permission", label: "Written permission from the artist", url: "" },
     { v: "Other — checked", label: "Other (I checked it allows commercial use)", url: "" }
   ];
@@ -854,14 +857,16 @@
   dz.addEventListener("drop", e => { if (e.dataTransfer?.files) handleFiles(e.dataTransfer.files); });
 
   function handleFiles(fileList){
-    if (!$("#upload-license").value) {
-      setStatus("Choose a licence for this upload first. Nothing was uploaded.", true);
-      $("#upload-license").focus();
-      return;
-    }
+    const masterLic = $("#upload-license").value, skipped = [];
     for (const f of fileList) {
       if (!f.type.startsWith("audio/") && !/\.(mp3|m4a|ogg|wav|flac)$/i.test(f.name)) continue;
-      uploadOne(f);
+      const p = parseName(f.name);
+      if (!p.license && !masterLic) { skipped.push(f.name); continue; }   // no licence anywhere: do not upload it
+      uploadOne(f, p, masterLic);
+    }
+    if (skipped.length) {
+      setStatus(skipped.length + " file" + (skipped.length === 1 ? "" : "s") + " not uploaded: no licence in the file name and none chosen above (for example " + skipped[0] + "). Rename like Song - Artist - CC0.mp3 or choose a licence, then add them again.", true);
+      if (!$("#upload-license").value) $("#upload-license").focus();
     }
   }
 
@@ -873,37 +878,67 @@
     return name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
   }
 
-  /* Default naming format: "Song Name - Artist.mp3" (space, dash, space).
-     Underscores count as spaces. If a file has no " - ", the whole name is
-     used as the song and the Artist box falls back to the master field. */
-  function parseName(fileName){
-    const base = fileName.replace(/\.[^.]+$/, "").replace(/_/g, " ").replace(/\s+/g, " ").trim();
-    const cap = s => s.trim().replace(/\b[a-z]/g, c => c.toUpperCase());
-    const m = base.match(/^(.+?)\s+[-–—]\s+(.+)$/);
-    return m ? { title: cap(m[1]), artist: cap(m[2]) }
-             : { artist: "", title: cap(base.replace(/-/g, " ")) };
+  /* Licence text -> one of the known licences. Returns {v} when recognised, {empty:true} when blank or
+     "MISSING", {bad:reason} otherwise. NC / ND licences are refused on purpose. */
+  function licenceOf(raw){
+    const t = String(raw == null ? "" : raw).replace(/_/g, " ").replace(/\s+/g, " ").trim(), l = t.toLowerCase();
+    if (!l || l === "missing") return { empty: true };
+    if (/\b(nc|nd)\b|non-?commercial|no ?derivs?/.test(l)) return { bad: "non-commercial / no-derivatives licences are not allowed" };
+    if (/^cc[ -]?0\b/.test(l)) return { v: "CC0" };
+    if (/^(public domain|pd)$/.test(l)) return { v: "Public domain" };
+    const m = l.match(/^cc[ -]?by(?:[ -]?(\d\.\d))?(?:\s*\(.*\))?$/);
+    if (m) {
+      if (!m[1]) return { v: "CC BY" };
+      if (m[1] === "4.0" || m[1] === "3.0") return { v: "CC BY " + m[1] };
+      return { bad: "CC BY " + m[1] + " is not in the licence list" };
+    }
+    const hit = LICENSES.find(x => x.v.toLowerCase() === l);
+    return hit ? { v: hit.v } : { bad: 'unrecognised licence "' + t.slice(0, 40) + '"' };
   }
 
-  function uploadOne(file){
+  /* Naming format: "Song Name - Artist - CC0.mp3" (space, dash, space). The last part is the licence when it
+     is one we know (CC0, CC BY 4.0, CC BY 3.0, CC BY, Public domain). "Song Name - Artist.mp3" and a bare
+     "Song Name.mp3" still work. Underscores count as spaces. Names with a licence are kept exactly as written;
+     older plain all-lower-case names are tidied to Title Case. */
+  function parseName(fileName){
+    const base = fileName.replace(/\.[^.]+$/, "").replace(/_/g, " ").replace(/\s+/g, " ").trim();
+    const parts = base.split(/\s+[-–—]\s+/);
+    let license = "";
+    if (parts.length > 1) { const L = licenceOf(parts[parts.length - 1]); if (L.v) { license = L.v; parts.pop(); } }
+    // a name that carries a licence is written on purpose: keep it exactly. Older plain names get tidied.
+    const tidy = s => { s = s.trim(); return !license && s === s.toLowerCase() ? s.replace(/(^|\s)[a-z]/g, c => c.toUpperCase()) : s; };
+    if (parts.length >= 2) return { title: tidy(parts.slice(0, -1).join(" - ")), artist: tidy(parts[parts.length - 1]), license };
+    return { artist: "", title: tidy(parts[0].replace(/-/g, " ")), license };
+  }
+
+  /* DB writes for finished uploads go one at a time, so a big batch can't hand two songs the same position. */
+  let insertQueue = Promise.resolve();
+
+  function uploadOne(file, parsed, masterLic){
+    const laneAtStart = mode;   // the tab can change while a long batch uploads
     const row = document.createElement("div");
     row.className = "up-row";
     row.innerHTML =
       '<div class="name"><span class="fname"></span><span class="pct">0%</span></div>' +
       '<div class="up-bar"><i></i></div>' +
       '<input class="up-title" type="text" placeholder="Song name">' +
-      '<input class="up-artist" type="text" placeholder="Artist for this track">';
+      '<input class="up-artist" type="text" placeholder="Artist for this track">' +
+      '<select class="up-lic" aria-label="Licence for this track"><option value="">no licence</option></select>';
+    const licSel = row.querySelector(".up-lic");
+    LICENSES.forEach(l => { const o = document.createElement("option"); o.value = l.v; o.textContent = l.v; licSel.appendChild(o); });
+    licSel.value = (parsed && parsed.license) || masterLic || "";
     row.querySelector(".fname").textContent = file.name;
     // Pre-filled from the master field (handy for same-artist batches) but
     // independently editable per row — this is what makes a mixed-artist
     // bulk upload work: change just the ones that differ before they finish.
-    const parsed = parseName(file.name);
+    parsed = parsed || parseName(file.name);
     row.querySelector(".up-artist").value = parsed.artist || $("#upload-artist").value.trim();
     // Song name starts as a tidied-up file name ("last-summer" -> "Last Summer")
     // and can be edited per row, same as the artist.
     row.querySelector(".up-title").value = parsed.title;
     $("#uploads").prepend(row);
 
-    const path = mode + "/" + Date.now() + "-" + slugify(file.name) + ".mp3";
+    const path = laneAtStart + "/" + Date.now() + "-" + slugify(file.name) + ".mp3";
     const xhr = new XMLHttpRequest();
     if (useR2) xhr.open("PUT", R2_API.replace(/\/$/, "") + "/upload?path=" + encodeURIComponent(path));
     else { xhr.open("POST", SUPABASE_URL + "/storage/v1/object/" + BUCKET + "/" + path); xhr.setRequestHeader("apikey", SUPABASE_ANON_KEY); }
@@ -919,29 +954,32 @@
       if (xhr.status >= 200 && xhr.status < 300) {
         row.classList.add("done");
         row.querySelector(".pct").textContent = "done";
-        const { count } = await supa.from("tracks").select("id", { count: "exact", head: true }).eq("mode", mode);
-        const base = {
-          mode, path,
-          title: row.querySelector(".up-title").value.trim() || titleFromFilename(file.name),
-          artist: row.querySelector(".up-artist").value.trim(),   // read now, not at row-creation — respects edits made during upload
-          position: (count || 0) + 1
-        };
-        const lic = $("#upload-license").value, src = $("#upload-source").value.trim();
-        let { error: insErr } = await supa.from("tracks").insert(lic || src ? {
-          ...base, license: lic || null, source_url: src || null, license_url: licUrl(lic) || null,
-          attribution: lic && needsCredit(lic) ? '"' + base.title + '"' + (base.artist ? " by " + base.artist : "") + (src ? " (" + src + ")" : "") + ", licensed under " + lic + "." : null,
-          license_checked: new Date().toISOString().slice(0, 10)
-        } : base);
-        if (insErr && /column|schema cache/i.test(insErr.message || "")) {     // licence SQL not run yet: save the song anyway
-          licenseColumns = false;
-          setStatus("Song saved, but licence info was NOT saved. Run supabase-licenses.sql first.", true);
-          ({ error: insErr } = await supa.from("tracks").insert(base));
-        }
-        if (!insErr) {
-          await logAct("upload", "uploaded " + nameOf(base) + " to " + mode, { before: null, after: { path, mode }, undoable: false });
-          const secs = await fileSeconds(file);
-          if (secs) { const { error: dErr } = await supa.from("tracks").update({ duration: secs }).eq("path", path); if (dErr && /column|schema cache/i.test(dErr.message || "")) setStatus("Song saved. Run supabase-duration.sql so Radio mode knows song lengths.", true); }
-        }
+        insertQueue = insertQueue.then(async () => {
+          const { count } = await supa.from("tracks").select("id", { count: "exact", head: true }).eq("mode", laneAtStart);
+          const base = {
+            mode: laneAtStart, path,
+            title: row.querySelector(".up-title").value.trim() || titleFromFilename(file.name),
+            artist: row.querySelector(".up-artist").value.trim(),   // read now, not at row-creation — respects edits made during upload
+            position: (count || 0) + 1
+          };
+          const lic = licSel.value, src = $("#upload-source").value.trim();
+          let { error: insErr } = await supa.from("tracks").insert(lic || src ? {
+            ...base, license: lic || null, source_url: src || null, license_url: licUrl(lic) || null,
+            attribution: lic && needsCredit(lic) ? '"' + base.title + '"' + (base.artist ? " by " + base.artist : "") + (src ? " (" + src + ")" : "") + ", licensed under " + lic + "." : null,
+            license_checked: new Date().toISOString().slice(0, 10)
+          } : base);
+          if (insErr && /column|schema cache/i.test(insErr.message || "")) {     // licence SQL not run yet: save the song anyway
+            licenseColumns = false;
+            setStatus("Song saved, but licence info was NOT saved. Run supabase-licenses.sql first.", true);
+            ({ error: insErr } = await supa.from("tracks").insert(base));
+          }
+          if (!insErr) {
+            await logAct("upload", "uploaded " + nameOf(base) + " to " + laneAtStart, { before: null, after: { path, mode: laneAtStart }, undoable: false });
+            const secs = await fileSeconds(file);
+            if (secs) { const { error: dErr } = await supa.from("tracks").update({ duration: secs }).eq("path", path); if (dErr && /column|schema cache/i.test(dErr.message || "")) setStatus("Song saved. Run supabase-duration.sql so Radio mode knows song lengths.", true); }
+          }
+        }).catch(() => {});
+        await insertQueue;
         setTimeout(() => row.remove(), 1500);
         loadTracks();
       } else {
@@ -1892,6 +1930,122 @@
       setStatus("Licence report exported.");
     } catch(e) { setStatus("Export failed: " + e.message, true); }
   });
+  /* ================= licence CSV import ================= */
+  function parseCsv(text){
+    text = String(text).replace(/^﻿/, "");
+    const rows = []; let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"' && cell === "") q = true;
+      else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); cell = ""; if (row.some(x => x !== "")) rows.push(row); row = []; }
+      else cell += c;
+    }
+    row.push(cell); if (row.some(x => x !== "")) rows.push(row);
+    return rows;
+  }
+  const normKey = s => String(s == null ? "" : s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  const webUrl = u => !u || (/^https?:\/\/[^\s]+$/i.test(u) && u.length <= 500);
+  let licImpPlan = null;
+
+  async function planLicenceImport(text){
+    const grid = parseCsv(text);
+    if (grid.length < 2) throw new Error("The CSV has no data rows.");
+    if (grid.length > 1001) throw new Error("Too many rows (the limit is 1000 at a time).");
+    const head = grid[0].map(x => x.trim().toLowerCase());
+    const col = (...names) => head.findIndex(x => names.includes(x));
+    const C = { lane: col("lane"), song: col("song", "title"), artist: col("artist"), lic: col("licence", "license"),
+      page: col("track page", "source", "source url", "track link"), lurl: col("licence link", "license link"),
+      credit: col("credit text", "credit", "attribution"), date: col("last checked", "checked", "check date"), file: col("file name", "filename") };
+    if (C.lic < 0 || (C.song < 0 && C.file < 0)) throw new Error("The CSV needs a Licence column and a Song (or File name) column. Use the same columns as the licence report.");
+    const { data: tracks, error } = await fetchAll("tracks", "*");
+    if (error) throw error;
+    const byTitle = new Map();
+    tracks.forEach(t => { const k = normKey(t.title); if (!byTitle.has(k)) byTitle.set(k, []); byTitle.get(k).push(t); });
+    const today = new Date().toISOString().slice(0, 10), seen = new Set();
+    const plan = { updates: [], unchanged: 0, noLicence: 0, problems: [], unmatched: [], rows: grid.length - 1 };
+    for (let i = 1; i < grid.length; i++) {
+      const r = grid[i], line = i + 1;
+      const g = k => C[k] < 0 ? "" : String(r[C[k]] == null ? "" : r[C[k]]).trim().replace(/^'(?=[=+\-@])/, "");
+      let title = g("song"), artist = g("artist");
+      if (!title && g("file")) { const p = parseName(g("file")); title = p.title; artist = artist || p.artist; }
+      const label = (title || "(no name)") + (artist ? " – " + artist : "");
+      if (!title) { plan.problems.push({ line, name: label, why: "no song name" }); continue; }
+      const L = licenceOf(g("lic"));
+      if (L.empty) { plan.noLicence++; continue; }
+      if (L.bad) { plan.problems.push({ line, name: label, why: L.bad }); continue; }
+      let c = byTitle.get(normKey(title)) || [];
+      if (artist) c = c.filter(t => normKey(t.artist) === normKey(artist));
+      const lane = g("lane").toLowerCase();
+      if (LANES.includes(lane)) { const k = c.filter(t => t.mode === lane); if (k.length) c = k; }
+      if (!c.length) { plan.unmatched.push({ line, name: label }); continue; }
+      if (c.length > 1) { plan.problems.push({ line, name: label, why: "matches " + c.length + " songs (same name and artist)" }); continue; }
+      const t = c[0];
+      if (seen.has(t.id)) { plan.problems.push({ line, name: label, why: "this song is listed twice in the CSV; only the first row is used" }); continue; }
+      const page = g("page"), lurlIn = g("lurl"), credit = g("credit"), dIn = g("date");
+      if (!webUrl(page)) { plan.problems.push({ line, name: label, why: "Track page is not a web address (https://…)" }); continue; }
+      if (!webUrl(lurlIn)) { plan.problems.push({ line, name: label, why: "Licence link is not a web address (https://…)" }); continue; }
+      if (dIn && (!/^\d{4}-\d{2}-\d{2}$/.test(dIn) || isNaN(Date.parse(dIn)))) { plan.problems.push({ line, name: label, why: "Last checked must look like 2026-12-09" }); continue; }
+      seen.add(t.id);
+      const src = page || t.source_url || null;
+      const want = { license: L.v, source_url: src, license_url: lurlIn || licUrl(L.v) || t.license_url || null, license_checked: dIn || today };
+      if (credit) want.attribution = credit.slice(0, 500);
+      else if (needsCredit(L.v)) want.attribution = t.attribution || ('"' + t.title + '"' + (t.artist ? " by " + t.artist : "") + (src ? " (" + src + ")" : "") + ", licensed under " + L.v + ".");
+      const patch = {};
+      Object.keys(want).forEach(k => { if ((t[k] == null ? null : t[k]) !== (want[k] == null ? null : want[k])) patch[k] = want[k]; });
+      if (!Object.keys(patch).length) { plan.unchanged++; continue; }
+      plan.updates.push({ t, patch, line, overwrite: !!(t.license && patch.license && t.license !== patch.license) });
+    }
+    return plan;
+  }
+
+  function renderLicenceImport(){
+    const box = $("#licimp"), p = licImpPlan;
+    if (!p) { box.innerHTML = ""; return; }
+    const list = (items, fmt) => items.length ? '<ul class="note" style="margin:.3rem 0 .6rem;padding-left:1.1rem;max-height:180px;overflow:auto">' + items.slice(0, 40).map(fmt).join("") + (items.length > 40 ? "<li>… and " + (items.length - 40) + " more</li>" : "") + "</ul>" : "";
+    const over = p.updates.filter(u => u.overwrite).length;
+    box.innerHTML = '<div class="panel"><h3>Licence import preview</h3>' +
+      '<p class="note" style="margin:.2rem 0">' + p.rows + ' rows read. <b>' + p.updates.length + '</b> songs will be updated' +
+      (over ? ' (<b>' + over + '</b> of them replace a different licence)' : '') + ', ' + p.unchanged + ' already match, ' + p.noLicence + ' rows have no licence (skipped), ' + p.unmatched.length + ' were not found in the library, ' + p.problems.length + ' have a problem. A blank Last checked becomes today.</p>' +
+      (p.problems.length ? '<strong class="note">Problems (these rows are skipped)</strong>' + list(p.problems, x => '<li>line ' + x.line + ': ' + esc(x.name) + ' — ' + esc(x.why) + '</li>') : '') +
+      (p.unmatched.length ? '<strong class="note">Not found (upload them first, then import again)</strong>' + list(p.unmatched, x => '<li>line ' + x.line + ': ' + esc(x.name) + '</li>') : '') +
+      (p.updates.length ? '<strong class="note">Will change</strong>' + list(p.updates, u => '<li>' + esc(nameOf(u.t)) + ' — ' + esc(u.t.license || "no licence") + ' → <b>' + esc(u.patch.license || u.t.license) + '</b>' + (u.overwrite ? ' (replaces)' : '') + '</li>') : '') +
+      '<div class="toolbar"><button class="btn" id="licimp-apply" type="button"' + (p.updates.length ? '' : ' disabled') + '>Apply ' + p.updates.length + ' changes</button><button class="btn" id="licimp-cancel" type="button">Cancel</button></div></div>';
+    $("#licimp-cancel").addEventListener("click", () => { licImpPlan = null; renderLicenceImport(); setStatus(""); });
+    $("#licimp-apply").addEventListener("click", applyLicenceImport);
+  }
+
+  async function applyLicenceImport(){
+    const p = licImpPlan; if (!p || !p.updates.length) return;
+    const btn = $("#licimp-apply"); btn.disabled = true; $("#licimp-cancel").disabled = true;
+    const batch = newBatch(); let ok = 0, fail = 0, stop = "";
+    for (let i = 0; i < p.updates.length; i++) {
+      const u = p.updates[i];
+      setStatus("Saving licences… " + (i + 1) + " of " + p.updates.length);
+      const { error } = await supa.from("tracks").update(u.patch).eq("id", u.t.id);
+      if (error) {
+        if (/column|schema cache/i.test(error.message || "")) { stop = "Run supabase-licenses.sql first, then import again."; break; }
+        fail++; continue;
+      }
+      await logAct("licence", "licence of " + nameOf(u.t) + " set to " + u.patch.license + " (CSV import)", { row_id: u.t.id, before: pick(u.t, Object.keys(u.patch)), after: u.patch, undoable: true, batch });
+      ok++;
+    }
+    licImpPlan = null; renderLicenceImport();
+    setStatus(stop || ("Licence import done: " + ok + " saved" + (fail ? ", " + fail + " failed (run the import again to retry them)" : "") + ". Type undo in the terminal to revert the whole import."), !!(stop || fail));
+    loadTracks();
+  }
+
+  $("#import-licences").addEventListener("click", () => $("#import-licences-file").click());
+  $("#import-licences-file").addEventListener("change", async e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    if (f.size > 2000000) { setStatus("That file is too big for a licence CSV.", true); return; }
+    setStatus("Reading " + f.name + "…");
+    try { licImpPlan = await planLicenceImport(await f.text()); renderLicenceImport(); setStatus("Preview ready. Nothing has been changed yet."); }
+    catch (err) { licImpPlan = null; renderLicenceImport(); setStatus("Import failed: " + (err.message || err), true); }
+  });
+
   $("#export-listeners").addEventListener("click", async () => {
     setStatus("Preparing…");
     const { data, error } = await fetchAll("listener_sessions", "*", { col: "last_seen", asc: false });
