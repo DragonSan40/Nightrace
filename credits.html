@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Race: Music credits</title>
+<meta name="description" content="Every artist and song in Night Race, with the licence for each one and a link to where it came from.">
+<link rel="canonical" href="https://nightrace.pacecorp.in/credits.html">
+<meta name="theme-color" content="#080A10">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --asphalt:#080A10; --panel:#10151F; --line:#1E2636; --ink:#E8ECF4; --muted:#8190A9; --muted-bright:#A4B1CC; --accent:#E8A33D; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--asphalt); color: var(--ink); font-family: "Chakra Petch", system-ui, sans-serif; line-height: 1.6; }
+  body { background: radial-gradient(900px 420px at 50% -6%, rgba(232,163,61,.12), transparent 60%), var(--asphalt); }
+  main { width: min(820px, 100%); margin: 0 auto; padding: 40px 18px 64px; }
+  .brand { display: block; text-align: center; letter-spacing: .34em; text-transform: uppercase; font-weight: 700; font-size: 1.1rem; color: var(--ink); text-decoration: none; }
+  .brand i { color: var(--accent); font-style: normal; }
+  h1 { margin: 1.6rem 0 .3rem; font-size: clamp(1.4rem, 5vw, 2rem); letter-spacing: .06em; }
+  .meta { color: var(--muted); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 1.4rem; }
+  .sum { padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; background: var(--panel); color: var(--muted-bright); margin: 0; }
+  h2 { margin: 2.2rem 0 .4rem; font-size: .9rem; letter-spacing: .26em; text-transform: uppercase; color: var(--accent); }
+  h3 { margin: 1.3rem 0 .15rem; font-size: 1.02rem; color: var(--ink); font-weight: 600; letter-spacing: .03em; }
+  p, li { color: var(--muted-bright); font-size: .96rem; }
+  ul { padding-left: 1.1rem; margin: .3rem 0 0; } li { margin: .28rem 0; }
+  a { color: var(--accent); }
+  a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .small { color: var(--muted); font-size: .82rem; }
+  .group { border-bottom: 1px solid var(--line); padding-bottom: .7rem; }
+  .group .lic { color: var(--muted); font-size: .8rem; margin: 0; }
+  .find { margin: 1.4rem 0 0; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+  .find label { color: var(--muted); font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; }
+  .find input { flex: 1; min-width: 200px; background: var(--panel); border: 1px solid var(--line); color: var(--ink); border-radius: 9px; padding: .6rem .8rem; font: inherit; font-size: .9rem; }
+  .links { white-space: nowrap; font-size: .85rem; }
+  .links a { margin-left: .5rem; }
+  #err { color: #ff8c8c; }
+  .back { display: inline-block; margin-top: 2.4rem; padding: .7rem 1.6rem; border-radius: 9px; background: var(--accent); color: var(--asphalt); text-decoration: none; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; font-size: .78rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="./">Night<i>·</i>Race</a>
+  <h1>Music credits</h1>
+  <p class="meta" id="meta">Loading the song list…</p>
+
+  <p class="sum"><b>Thank you to every artist below.</b> Night Race only plays music that is public domain, CC0, or shared under a Creative Commons Attribution (CC BY) licence. Songs that need a credit are listed first, each with a link to where it came from and to its licence. The list updates itself whenever the library changes.</p>
+
+  <div class="find"><label for="q">Find an artist or song</label><input id="q" type="search" autocomplete="off" placeholder="Type to filter" disabled></div>
+  <p id="err" role="status" aria-live="polite" hidden></p>
+  <noscript><p>This page needs JavaScript to list the songs. You can also message me on <a href="https://x.com/sgs_40" rel="noopener">X (@sgs_40)</a> to ask about a song.</p></noscript>
+
+  <section id="by" hidden><h2>Credit required (CC BY)</h2><p class="small">These songs are used under a Creative Commons Attribution licence. Each line is the credit the licence asks for.</p><div id="by-list"></div></section>
+  <section id="zero" hidden><h2>Free to use (CC0 and public domain)</h2><p class="small">No credit is required for these, but they are listed here with thanks.</p><div id="zero-list"></div></section>
+  <section id="pending" hidden><h2>Licence being confirmed</h2><p class="small">These songs are still being checked and will be replaced if the licence cannot be confirmed.</p><div id="pending-list"></div></section>
+
+  <h2>Sound effects</h2>
+  <p>The engine sounds for Idle revving and Shift sound are cut from a recording by <a href="https://freesound.org/people/richwise/sounds/478756/" rel="noopener">Rich Wise on Freesound</a>, shared under <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener">Creative Commons CC0</a>.</p>
+
+  <h2>Spotted a mistake?</h2>
+  <p>If you are an artist or rights holder and a song should not be here, or a credit needs changing, message me on <a href="https://x.com/sgs_40" rel="noopener">@sgs_40 on X</a> with the song and I will remove or fix it quickly. More about how Night Race handles data is on the <a href="privacy.html">privacy page</a>.</p>
+
+  <a class="back" href="./">Back to the road</a>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.109.0"></script>
+<script>
+(function(){
+  "use strict";
+  const SUPABASE_URL = "https://opbdbdpbpowwbkukqtcz.supabase.co", SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9wYmRiZHBicG93d2JrdWtxdGN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA4MzI2MTUsImV4cCI6MjEwNjQwODYxNX0.2Iaaakjz_ftDZFv_p3iuvbK7Ig-8gHXB12wHERSyioM";
+  const $ = id => document.getElementById(id);
+  const safe = u => { try { const x = new URL(String(u || "")); return (x.protocol === "https:" || x.protocol === "http:") ? x.href : null; } catch(e) { return null; } };
+  const byText = (a, b) => String(a).localeCompare(String(b), undefined, { sensitivity: "base" });
+  function el(tag, text, cls){ const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+  function link(href, label){ const u = safe(href); if (!u) return null; const a = el("a", label); a.href = u; a.rel = "noopener"; return a; }
+
+  function render(box, rows, withCredit){
+    box.textContent = "";
+    const groups = new Map();
+    rows.forEach(r => { const k = (r.artist || "Unknown artist").trim(); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+    [...groups.keys()].sort(byText).forEach(artist => {
+      const list = groups.get(artist).sort((a, b) => byText(a.title, b.title));
+      const g = el("div", null, "group"); g.dataset.find = (artist + " " + list.map(r => r.title).join(" ")).toLowerCase();
+      g.appendChild(el("h3", artist));
+      const lic = [...new Set(list.map(r => r.license).filter(Boolean))].join(", ");
+      if (lic) g.appendChild(el("p", lic + " · " + list.length + (list.length === 1 ? " song" : " songs"), "lic"));
+      const ul = el("ul");
+      list.forEach(r => {
+        const li = el("li"); li.dataset.find = ((r.title || "") + " " + artist).toLowerCase();
+        const text = withCredit
+          ? (r.attribution || ('"' + r.title + '" by ' + artist + " - " + (r.license || "")))
+          : ('"' + r.title + '" by ' + artist);
+        li.appendChild(document.createTextNode(text));
+        const l = el("span", null, "links");
+        const src = link(r.source_url, "Source"), lc = link(r.license_url, "Licence");
+        if (src) l.appendChild(src); if (lc) l.appendChild(lc);
+        if (l.childNodes.length) li.appendChild(l);
+        ul.appendChild(li);
+      });
+      g.appendChild(ul); box.appendChild(g);
+    });
+  }
+
+  function filter(){
+    const q = $("q").value.trim().toLowerCase();
+    document.querySelectorAll(".group").forEach(g => {
+      let any = false;
+      g.querySelectorAll("li").forEach(li => { const on = !q || li.dataset.find.includes(q); li.hidden = !on; if (on) any = true; });
+      g.hidden = !any;
+    });
+  }
+
+  async function load(){
+    const fail = m => { $("err").textContent = m; $("err").hidden = false; $("meta").textContent = "Song list unavailable"; };
+    if (!window.supabase) { fail("The song list could not be loaded. Please try again later."); return; }
+    try {
+      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const { data, error } = await sb.from("tracks").select("title,artist,mode,license,license_url,source_url,attribution").limit(2000);
+      if (error || !data) throw error || new Error("no data");
+      const needs = r => /^CC BY/i.test(r.license || ""), free = r => /^(CC0|Public domain)/i.test(r.license || "");
+      const by = data.filter(needs), zero = data.filter(free), pend = data.filter(r => !needs(r) && !free(r));
+      render($("by-list"), by, true); render($("zero-list"), zero, false); render($("pending-list"), pend, false);
+      $("by").hidden = !by.length; $("zero").hidden = !zero.length; $("pending").hidden = !pend.length;
+      const artists = new Set(data.map(r => (r.artist || "").trim().toLowerCase()).filter(Boolean)).size;
+      $("meta").textContent = data.length + " songs · " + artists + " artists";
+      $("q").disabled = false; $("q").addEventListener("input", filter);
+    } catch(e) { try { console.error("credits failed:", e && (e.message || e)); } catch(_) {} fail("The song list could not be loaded. Please try again later."); }
+  }
+  load();
+})();
+</script>
+</body>
+</html>
