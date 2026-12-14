@@ -631,7 +631,7 @@
      R2_API empty  -> files stay in Supabase Storage (old behaviour).
      R2_API set    -> files are uploaded, listed and deleted in Cloudflare R2 through your Worker;
                       everything else (titles, lanes, likes, listeners, login) stays in Supabase. */
-  const R2_API = "https://nightrace-admin.gargshuklashivam.workers.dev";
+  const R2_API = "https://void-admin.pacecorp.workers.dev";
   const R2_PUBLIC = "https://pub-9702021070904703a927a0e5e757af95.r2.dev/";
   const useR2 = !!R2_API;
   const r2Url = p => R2_PUBLIC.replace(/\/?$/, "/") + p.split("/").map(encodeURIComponent).join("/");
